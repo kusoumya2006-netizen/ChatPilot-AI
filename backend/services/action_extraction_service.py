@@ -1,11 +1,14 @@
 
 import re
+
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 
-# Priority matters: reminders must be detected before their
-# embedded task verbs such as "submit" or "send".
+_ACTION_VERBS = (
+    "send|share|submit|upload|deliver|forward"
+)
+
 _ACTION_PATTERNS = [
     (
         re.compile(
@@ -25,7 +28,7 @@ _ACTION_PATTERNS = [
     ),
     (
         re.compile(
-            r"\b(?:please\s+)?(?:send|share|submit|upload|deliver|forward)"
+            rf"\b(?:please\s+)?(?:{_ACTION_VERBS})"
             r"\s+(?:me\s+)?(?P<task>[^.!?\n]{2,180})",
             re.I,
         ),
@@ -125,7 +128,7 @@ def _extract_due_date(
 
 
 def _clean_task(task: str) -> str:
-    """Remove deadline wording and normalize task text."""
+    """Clean extracted task titles."""
 
     task = re.sub(
         r"\b(?:by|before|on)\s+"
@@ -137,15 +140,48 @@ def _clean_task(task: str) -> str:
     )
 
     task = re.sub(
-        r"\b(?:today|tonight|tomorrow)\b",
+        r"\b(?:today|tonight|tomorrow|end of day|eod)\b",
         "",
         task,
         flags=re.I,
     )
 
-    task = re.sub(r"\s+", " ", task)
+    task = re.sub(r"\s+", " ", task).strip(" ,;:-")
+
+    task = re.sub(
+        r"^(?:me\s+)?the\s+",
+        "",
+        task,
+        flags=re.I,
+    )
+
+    task = re.sub(
+        rf"^(?:{_ACTION_VERBS})\s+",
+        "",
+        task,
+        flags=re.I,
+    )
+
+    task = re.sub(
+        r"^(?:me\s+)?the\s+",
+        "",
+        task,
+        flags=re.I,
+    )
 
     return task.strip(" ,;:-")
+
+
+def _split_coordinated_tasks(task: str) -> List[str]:
+    """Split simple coordinated actions into separate suggestions."""
+
+    parts = re.split(
+        rf"\s+and\s+(?=(?:{_ACTION_VERBS})\b)",
+        task,
+        flags=re.I,
+    )
+
+    return [part.strip() for part in parts if part.strip()]
 
 
 def extract_action_candidates(
@@ -169,8 +205,6 @@ def extract_action_candidates(
 
     reference_now = now or datetime.now(timezone.utc)
 
-    due_at, due_text = _extract_due_date(text, reference_now)
-
     candidates: List[Dict[str, Any]] = []
     seen_tasks = set()
     matched_spans = []
@@ -178,35 +212,51 @@ def extract_action_candidates(
     for pattern, action_type in _ACTION_PATTERNS:
         for match in pattern.finditer(text):
 
-            # Skip matches that overlap an already accepted
-            # higher-priority action pattern.
             if any(
                 match.start() < end and match.end() > start
                 for start, end in matched_spans
             ):
                 continue
 
-            task = _clean_task(match.group("task"))
+            raw_task = match.group("task")
 
-            if len(task) < 3:
-                continue
-
-            normalized_task = task.casefold()
-
-            if normalized_task in seen_tasks:
-                continue
-
-            seen_tasks.add(normalized_task)
-            matched_spans.append((match.start(), match.end()))
-
-            confidence = (
-                0.82
-                if action_type in {"reminder", "commitment"}
-                else 0.72
+            shared_due_at, shared_due_text = _extract_due_date(
+                raw_task,
+                reference_now,
             )
 
-            candidates.append(
-                {
+            task_parts = _split_coordinated_tasks(raw_task)
+
+            for raw_part in task_parts:
+
+                due_at, due_text = _extract_due_date(
+                    raw_part,
+                    reference_now,
+                )
+
+                if due_at is None:
+                    due_at = shared_due_at
+                    due_text = shared_due_text
+
+                task = _clean_task(raw_part)
+
+                if len(task) < 3:
+                    continue
+
+                normalized_task = task.casefold()
+
+                if normalized_task in seen_tasks:
+                    continue
+
+                seen_tasks.add(normalized_task)
+
+                confidence = (
+                    0.82
+                    if action_type in {"reminder", "commitment"}
+                    else 0.72
+                )
+
+                candidates.append({
                     "title": task,
                     "description": None,
                     "due_at": due_at,
@@ -214,7 +264,19 @@ def extract_action_candidates(
                     "extraction_confidence": confidence,
                     "status": "suggested",
                     "extracted_by": "rules",
-                }
-            )
+                })
+
+            matched_spans.append((match.start(), match.end()))
 
     return candidates
+def test_coordinated_actions_create_separate_suggestions():
+    results = extract_action_candidates(
+        "Please send the report and submit the assignment by Friday.",
+        now=NOW,
+    )
+
+    assert len(results) == 2
+    assert results[0]["title"] == "report"
+    assert results[1]["title"] == "assignment"
+    assert results[0]["due_date_text"] == "friday"
+    assert results[1]["due_date_text"] == "friday"

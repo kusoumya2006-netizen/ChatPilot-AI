@@ -49,3 +49,34 @@ def test_normal_conversation_is_not_a_task():
 
 def test_empty_message_is_ignored():
     assert extract_action_candidates("", now=NOW) == []
+def test_multiple_tasks_keep_individual_deadlines():
+    results = extract_action_candidates(
+        "Please send the report tomorrow. "
+        "Please submit the assignment by Friday.",
+        now=NOW,
+    )
+
+    assert len(results) == 2
+    assert results[0]["due_date_text"] == "tomorrow"
+    assert results[1]["due_date_text"] == "friday"
+def test_coordinated_actions_create_separate_suggestions():
+    results = extract_action_candidates(
+        "Please send the report and submit the assignment by Friday.",
+        now=NOW,
+    )
+
+    assert len(results) == 2
+    assert results[0]["title"] == "report"
+    assert results[1]["title"] == "assignment"
+    assert results[0]["due_date_text"] == "friday"
+    assert results[1]["due_date_text"] == "friday"
+def test_reminder_with_embedded_action_verb_creates_one_suggestion():
+    results = extract_action_candidates(
+        "Remind me to submit the report by Friday.",
+        now=NOW,
+    )
+
+    assert len(results) == 1
+    assert results[0]["title"] == "report"
+    assert results[0]["due_date_text"] == "friday"
+    assert results[0]["extraction_confidence"] == 0.82
