@@ -1,8 +1,10 @@
-# ChatPilot AI — Original Repository
+# ChatPilot AI — Independent Repository
 
-**Original project:** [Thoufikur Rahaman / ChatPilot AI](https://github.com/THOUFIKUR/CHATPILOT-AI)
+**Maintained by:** Soumya K  
+**Original creator:** Thoufikur Rahaman  
+**Original project:** [THOUFIKUR/CHATPILOT-AI](https://github.com/THOUFIKUR/CHATPILOT-AI)
 
-This repository is an independent copy maintained for separate Apple-platform compatibility exploration. The original project and its authorship remain with Thoufikur Rahaman.
+This is an independent copy maintained by Soumya K for exploring Apple-platform compatibility. The original project and its authorship remain credited to Thoufikur Rahaman.
 
 ---
 
