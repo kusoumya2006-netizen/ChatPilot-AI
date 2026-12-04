@@ -1,4 +1,10 @@
-# ChatPilot AI 🚀
+# ChatPilot AI — Original Repository
+
+**Original project:** [Thoufikur Rahaman / ChatPilot AI](https://github.com/THOUFIKUR/CHATPILOT-AI)
+
+This repository is an independent copy maintained for separate Apple-platform compatibility exploration. The original project and its authorship remain with Thoufikur Rahaman.
+
+---
 
 **ChatPilot AI** is a Windows-first personal WhatsApp AI assistant designed to learn your individual communication style from historical conversations, maintain separate memory for every contact and group, understand incoming WhatsApp messages, and generate tailored, authentic replies.
 
