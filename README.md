@@ -4,7 +4,15 @@
 **Original creator:** Thoufikur Rahaman  
 **Original project:** [THOUFIKUR/CHATPILOT-AI](https://github.com/THOUFIKUR/CHATPILOT-AI)
 
-This is an independent copy maintained by Soumya K for exploring Apple-platform compatibility. The original project and its authorship remain credited to Thoufikur Rahaman.
+This is an independent copy maintained by Soumya K. The original project and its authorship remain credited to Thoufikur Rahaman.
+
+## Contribution Focus
+
+**Planned contribution by Soumya K: Conversation-to-Action Tracker**
+
+A feature to identify potential tasks, commitments, and deadlines in conversations, then present them as suggested trackable actions for the user to review and confirm.
+
+The initial contribution will focus on improving the existing Windows and Android experience. Apple-platform support is not part of this scope; iOS compatibility involves platform-specific constraints and is being deferred.
 
 ---
 
