@@ -188,4 +188,23 @@ export const api = {
   getAssistantMessages: (sessionId: string) => fetchApi(`/assistant/sessions/${sessionId}/messages`),
   sendAssistantMessage: (sessionId: string, data: any) => 
     fetchApi(`/assistant/sessions/${sessionId}/chat`, { method: 'POST', body: JSON.stringify(data) }),
+
+  // Conversation-to-Action Tracker
+  getActions: (status?: string, conversationId?: string) => {
+    const params = new URLSearchParams();
+    if (status) params.set('status', status);
+    if (conversationId) params.set('conversation_id', conversationId);
+    const suffix = params.toString() ? `?${params.toString()}` : '';
+    return fetchApi(`/actions${suffix}`);
+  },
+  analyzeMessageForActions: (messageId: string, persistSuggestions = false) =>
+    fetchApi('/actions/analyze', {
+      method: 'POST',
+      body: JSON.stringify({ message_id: messageId, persist_suggestions: persistSuggestions })
+    }),
+  updateAction: (actionId: string, updates: any) =>
+    fetchApi(`/actions/${actionId}`, { method: 'PATCH', body: JSON.stringify(updates) }),
+  deleteAction: (actionId: string) =>
+    fetchApi(`/actions/${actionId}`, { method: 'DELETE' }),
+
 };
