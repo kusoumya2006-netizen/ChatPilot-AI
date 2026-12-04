@@ -42,3 +42,11 @@
    ```
 
 3. Open your browser at `http://127.0.0.1:5173`.
+
+## Original Project & Attribution
+
+**Original Creator:** Thoufikur Rahaman
+
+ChatPilot AI was originally created by Thoufikur Rahaman. This repository preserves the original project, with future Apple-platform compatibility work intended as a separate contribution by Soumya.
+
+All original work and intellectual contributions are credited to Thoufikur Rahaman.
