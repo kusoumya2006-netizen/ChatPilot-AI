@@ -206,5 +206,4 @@ export const api = {
     fetchApi(`/actions/${actionId}`, { method: 'PATCH', body: JSON.stringify(updates) }),
   deleteAction: (actionId: string) =>
     fetchApi(`/actions/${actionId}`, { method: 'DELETE' }),
-
 };
