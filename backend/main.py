@@ -13,7 +13,7 @@ from database import initialize_default_data
 from routers import (
     contacts, groups, conversations, memory, ai, replies, 
     importer, diagnostics, settings, webhooks, assistant, package_importer_router,
-    parveen_router, auth, connectors
+    parveen_router, auth, connectors, actions
 )
 
 app = FastAPI(
@@ -47,6 +47,7 @@ app.include_router(package_importer_router.router)
 app.include_router(parveen_router.router)
 app.include_router(auth.router)
 app.include_router(connectors.router)
+app.include_router(actions.router)
 
 @app.on_event("startup")
 async def on_startup():
