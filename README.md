@@ -67,54 +67,52 @@ It learns communication patterns from historical chats, supports context-aware r
   </tr>
 </table>
 
-## ✦ Engineering highlights
+## ✦ Who built what
 
-A look under the hood at the work that makes ChatPilot more than a chat interface.
+ChatPilot AI has an original foundation and an independently maintained extension. The work is presented separately to keep authorship clear.
 
 <table>
   <tr>
     <td width="50%" valign="top">
-      <h3>01 / Conversation intelligence</h3>
-      Context-aware extraction identifies possible tasks, commitments, and deadlines from conversation content. Detected items remain suggestions until a person reviews them.
+
+### THOUFIKUR RAHAMAN
+**Original creator · Core project**
+
+The original ChatPilot AI foundation, including:
+
+- WhatsApp-focused personal AI assistant
+- Personalized reply generation and writing-style adaptation
+- Contact- and group-specific conversation context
+- Reply review workflow and inbox
+- WhatsApp chat export import and simulator
+- Multi-provider AI integration foundation
+
+[Original repository ↗](https://github.com/THOUFIKUR/CHATPILOT-AI)
+
     </td>
     <td width="50%" valign="top">
-      <h3>02 / Secure action APIs</h3>
-      Protected FastAPI endpoints verify Supabase access tokens and derive record ownership from the authenticated identity.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>03 / Owner-level isolation</h3>
-      Action access is scoped to the authenticated user. Client-supplied identity is not treated as proof of ownership.
-    </td>
-    <td width="50%" valign="top">
-      <h3>04 / Commitment Radar</h3>
-      A focused workflow for reviewing and tracking due-today, upcoming, and overdue commitments, with confirm, complete, and dismiss actions.
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <h3>05 / Human-in-the-loop design</h3>
-      Extracted actions are reviewable. The user decides what becomes a commitment instead of silently turning conversation text into tasks.
-    </td>
-    <td width="50%" valign="top">
-      <h3>06 / Testable boundaries</h3>
-      Authentication and ownership behavior have dedicated backend tests, keeping important security expectations explicit.
+
+### SOUMYA K
+**Independent maintainer · Product extensions**
+
+Work added in this independently maintained repository:
+
+- **Conversation-to-Action Tracker** — identify possible tasks, commitments and deadlines from conversations
+- **Commitment Radar** — review and manage due-today, upcoming and overdue actions
+- **Action API security** — Supabase access-token verification for protected action endpoints
+- **Ownership isolation** — derive action ownership from verified identity and prevent cross-user access
+- **Action workflow UI** — review, confirm, complete and dismiss extracted suggestions
+- **Engineering documentation** — architecture notes, contribution guide and project documentation
+
     </td>
   </tr>
 </table>
 
-### Selected implementation work
+### Contribution boundary
 
-| Area | What was implemented |
-|:--|:--|
-| Backend security | Supabase bearer-token verification for action endpoints |
-| Authorization | User ownership derived from verified identity; cross-user access isolation |
-| Action workflow | Reviewable conversation-derived task and commitment suggestions |
-| Product UI | Action Tracker and Commitment Radar experiences |
-| Validation | Dedicated action-authentication test coverage |
+The original application and its core capabilities are credited to **Thoufikur Rahaman**. The action-tracking, commitment-management and related security/documentation work listed here are the independent extensions maintained by **Soumya K**.
 
-<sub>Implementation details and current verification results may evolve; run the repository checks against the branch you are using.</sub>
+This is an attribution summary, not a claim that either person worked alone on every part of the wider project. See the source history for the exact evolution of the codebase.
 
 ## ↳ From chat to follow-through
 
