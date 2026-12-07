@@ -67,6 +67,55 @@ It learns communication patterns from historical chats, supports context-aware r
   </tr>
 </table>
 
+## ✦ Engineering highlights
+
+A look under the hood at the work that makes ChatPilot more than a chat interface.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>01 / Conversation intelligence</h3>
+      Context-aware extraction identifies possible tasks, commitments, and deadlines from conversation content. Detected items remain suggestions until a person reviews them.
+    </td>
+    <td width="50%" valign="top">
+      <h3>02 / Secure action APIs</h3>
+      Protected FastAPI endpoints verify Supabase access tokens and derive record ownership from the authenticated identity.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>03 / Owner-level isolation</h3>
+      Action access is scoped to the authenticated user. Client-supplied identity is not treated as proof of ownership.
+    </td>
+    <td width="50%" valign="top">
+      <h3>04 / Commitment Radar</h3>
+      A focused workflow for reviewing and tracking due-today, upcoming, and overdue commitments, with confirm, complete, and dismiss actions.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>05 / Human-in-the-loop design</h3>
+      Extracted actions are reviewable. The user decides what becomes a commitment instead of silently turning conversation text into tasks.
+    </td>
+    <td width="50%" valign="top">
+      <h3>06 / Testable boundaries</h3>
+      Authentication and ownership behavior have dedicated backend tests, keeping important security expectations explicit.
+    </td>
+  </tr>
+</table>
+
+### Selected implementation work
+
+| Area | What was implemented |
+|:--|:--|
+| Backend security | Supabase bearer-token verification for action endpoints |
+| Authorization | User ownership derived from verified identity; cross-user access isolation |
+| Action workflow | Reviewable conversation-derived task and commitment suggestions |
+| Product UI | Action Tracker and Commitment Radar experiences |
+| Validation | Dedicated action-authentication test coverage |
+
+<sub>Implementation details and current verification results may evolve; run the repository checks against the branch you are using.</sub>
+
 ## ↳ From chat to follow-through
 
 ```text
