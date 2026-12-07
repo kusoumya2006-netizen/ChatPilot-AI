@@ -1,4 +1,12 @@
 import { supabase } from './supabase';
+import type {
+  ActionStatus,
+  ActionUpdatePayload,
+  AnalyzeActionResponse,
+  ConversationAction,
+  ConversationRecord,
+  MessageRecord,
+} from '../types/actions';
 
 const isNativeAndroid = typeof window !== 'undefined' && (
   Boolean((window as any).AndroidApp) ||
@@ -19,9 +27,20 @@ export const API_BASE = normalizedApiBase.endsWith('/api') ? normalizedApiBase :
 export async function fetchApi<T = any>(endpoint: string, options: RequestInit = {}): Promise<T> {
   const url = `${API_BASE}${endpoint.startsWith('/') ? '' : '/'}${endpoint}`;
   
-  // Attach token if present
+  // Attach token if present (with live Supabase session fallback)
   let authHeader: Record<string, string> = {};
-  const token = localStorage.getItem('chatpilot_access_token');
+  let token = localStorage.getItem('chatpilot_access_token');
+  if (!token) {
+    try {
+      const { data } = await supabase.auth.getSession();
+      if (data?.session?.access_token) {
+        token = data.session.access_token;
+        localStorage.setItem('chatpilot_access_token', token);
+      }
+    } catch {
+      // ignore session lookup failure
+    }
+  }
   if (token) {
     authHeader['Authorization'] = `Bearer ${token}`;
   }
@@ -49,6 +68,10 @@ export async function fetchApi<T = any>(endpoint: string, options: RequestInit =
     }
 
     throw new Error(detailMsg || `API Error ${response.status}`);
+  }
+
+  if (response.status === 204) {
+    return undefined as T;
   }
 
   return response.json();
@@ -102,8 +125,9 @@ export const api = {
   deleteGroup: (id: string) => fetchApi(`/groups/${id}`, { method: 'DELETE' }),
 
   // Conversations & Messages
-  getConversations: () => fetchApi('/conversations'),
-  getMessages: (conversationId: string) => fetchApi(`/messages?conversation_id=${conversationId}`),
+  getConversations: () => fetchApi<ConversationRecord[]>('/conversations'),
+  getMessages: (conversationId: string) =>
+    fetchApi<MessageRecord[]>(`/messages?conversation_id=${encodeURIComponent(conversationId)}`),
 
   // Memory & Style
   getMemory: (contactId?: string) => fetchApi(`/memory${contactId ? `?contact_id=${contactId}` : ''}`),
@@ -188,4 +212,27 @@ export const api = {
   getAssistantMessages: (sessionId: string) => fetchApi(`/assistant/sessions/${sessionId}/messages`),
   sendAssistantMessage: (sessionId: string, data: any) => 
     fetchApi(`/assistant/sessions/${sessionId}/chat`, { method: 'POST', body: JSON.stringify(data) }),
+
+  // Conversation-to-Action Tracker
+  getActions: (status?: ActionStatus | string, conversationId?: string) => {
+    const params = new URLSearchParams();
+    if (status) params.set('status', status);
+    if (conversationId) params.set('conversation_id', conversationId);
+    const suffix = params.toString() ? `?${params.toString()}` : '';
+    return fetchApi<ConversationAction[]>(`/actions${suffix}`);
+  },
+  analyzeMessageForActions: (messageId: string, persistSuggestions = false) =>
+    fetchApi<AnalyzeActionResponse>('/actions/analyze', {
+      method: 'POST',
+      body: JSON.stringify({ message_id: messageId, persist_suggestions: persistSuggestions })
+    }),
+  updateAction: (actionId: string, updates: ActionUpdatePayload) =>
+    fetchApi<ConversationAction>(`/actions/${encodeURIComponent(actionId)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(updates)
+    }),
+  deleteAction: (actionId: string) =>
+    fetchApi<{ success: boolean; id: string }>(`/actions/${encodeURIComponent(actionId)}`, {
+      method: 'DELETE'
+    }),
 };

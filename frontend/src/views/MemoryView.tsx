@@ -138,294 +138,316 @@ export const MemoryView: React.FC = () => {
   const currentEvidence = currentProfile?.evidence || {};
 
   return (
-    <div className="p-8 max-w-7xl mx-auto space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-[#172033] flex items-center gap-2.5">
-            <Sparkles className="w-6 h-6 text-[#16A34A]" />
-            Writing Style & Contact Memory
-          </h1>
-          <p className="text-sm text-[#64748B]">
-            Learned WhatsApp communication profiles, vocabulary patterns, and persistent facts
-          </p>
-        </div>
-      </div>
-
-      {/* Main Split Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* Left Column: Contact List */}
-        <div className="bg-white rounded-xl border border-[#E5E7EB] shadow-2xs p-4 space-y-3 h-[720px] flex flex-col">
-          <div className="relative">
-            <Search className="w-4 h-4 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              placeholder="Search contacts..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg text-xs text-[#172033] focus:outline-none focus:border-[#16A34A]"
-            />
+    <div className="min-h-full w-full bg-[#0B0B0D] text-[#F4F0EB] p-4 sm:p-6 lg:p-8">
+      <div className="max-w-[1360px] mx-auto space-y-6">
+        {/* Header */}
+        <header className="pb-5 border-b border-white/[0.08] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#96939A]">
+              Memory &amp; Persona Fingerprints
+            </div>
+            <h1 className="font-serif text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#F4F0EB] flex items-center gap-2.5">
+              <Sparkles className="w-5 h-5 text-[#C51F3A]" />
+              <span>Writing Style &amp; Contact Memory</span>
+            </h1>
+            <p className="font-sans text-sm text-[#96939A]">
+              Learned WhatsApp communication profiles, vocabulary patterns, and persistent contact facts.
+            </p>
           </div>
+        </header>
 
-          <div className="overflow-y-auto flex-1 divide-y divide-[#F1F5F9] pt-1">
-            {filteredContacts.map((c) => {
-              const name = c.display_name || c.name || 'Unknown';
-              const p = styleProfiles[c.id];
-              const isSelected = selectedContact?.id === c.id;
+        {/* Main Split Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          {/* Left Column: Contact List */}
+          <div className="bg-[#151518] rounded-2xl border border-white/[0.08] p-4 space-y-3 h-[680px] flex flex-col">
+            <div className="relative">
+              <Search className="w-4 h-4 text-[#6B6870] absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                placeholder="Search contacts..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-9 pr-4 py-2 bg-[#101013] border border-white/[0.1] rounded-xl text-xs text-[#F4F0EB] placeholder-[#6B6870] focus:outline-none focus:border-[#C51F3A]"
+              />
+            </div>
 
-              return (
-                <button
-                  key={c.id}
-                  onClick={() => setSelectedContact(c)}
-                  className={`w-full text-left p-3 rounded-lg flex items-center justify-between transition ${
-                    isSelected ? 'bg-[#F0FDF4] border border-[#DCFCE7]' : 'hover:bg-[#F8FAFC]'
-                  }`}
-                >
-                  <div className="flex items-center gap-3 truncate">
-                    <div className="w-8 h-8 rounded-full bg-emerald-600 flex items-center justify-center font-bold text-xs text-white shrink-0">
-                      {name.charAt(0).toUpperCase()}
-                    </div>
-                    <div className="truncate">
-                      <div className="text-sm font-semibold text-[#172033] truncate">{name}</div>
-                      <div className="text-[11px] text-[#64748B] truncate">
-                        {p ? `${p.review_status || 'profile ready'}` : c.whatsapp_jid || 'WhatsApp contact'}
+            <div className="overflow-y-auto flex-1 space-y-1.5 pt-1">
+              {filteredContacts.map((c) => {
+                const name = c.display_name || c.name || 'Unknown';
+                const p = styleProfiles[c.id];
+                const isSelected = selectedContact?.id === c.id;
+
+                return (
+                  <button
+                    type="button"
+                    key={c.id}
+                    onClick={() => setSelectedContact(c)}
+                    className={`w-full text-left p-3 rounded-xl border flex items-center justify-between gap-2 transition ${
+                      isSelected
+                        ? 'bg-[#1B1B20] border-[#C51F3A]/60'
+                        : 'bg-transparent border-transparent hover:bg-[#1B1B20]/70 hover:border-white/[0.06]'
+                    }`}
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-8 h-8 rounded-lg bg-[#101013] border border-white/[0.1] flex items-center justify-center font-mono font-bold text-xs text-[#F4F0EB] shrink-0">
+                        {name.charAt(0).toUpperCase()}
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-sm font-medium text-[#F4F0EB] truncate">{name}</div>
+                        <div className="font-mono text-[10px] text-[#6B6870] truncate">
+                          {p ? `${p.review_status || 'profile ready'}` : c.whatsapp_jid || 'WhatsApp contact'}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                  {p && (
-                    <span className={`text-[10px] px-2 py-0.5 rounded-full font-semibold uppercase shrink-0 ${
-                      p.review_status === 'approved' ? 'bg-emerald-100 text-emerald-800' :
-                      p.review_status === 'rejected' ? 'bg-red-100 text-red-800' :
-                      'bg-amber-100 text-amber-800'
-                    }`}>
-                      {p.review_status || 'review'}
+                    {p && (
+                      <span
+                        className={`font-mono text-[9px] px-2 py-0.5 rounded-md font-semibold uppercase shrink-0 border ${
+                          p.review_status === 'approved'
+                            ? 'bg-[#1D261D] text-[#9BC49E] border-[#334434]'
+                            : p.review_status === 'rejected'
+                            ? 'bg-[#C51F3A]/15 text-[#F28B9C] border-[#C51F3A]/35'
+                            : 'bg-[#292115] text-[#DFAC5C] border-[#4A3921]'
+                        }`}
+                      >
+                        {p.review_status || 'review'}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Right Column: Memory & Style Details */}
+          <div className="lg:col-span-2 bg-[#151518] rounded-2xl border border-white/[0.08] p-5 sm:p-6 space-y-6 flex flex-col h-[680px] overflow-y-auto">
+            {/* Contact Header & Tabs */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
+              <div>
+                <h2 className="font-serif text-xl font-semibold text-[#F4F0EB] flex flex-wrap items-center gap-2.5">
+                  <span>{selectedContact?.display_name || selectedContact?.name || 'Contact'}</span>
+                  {currentProfile && (
+                    <span
+                      className={`font-mono text-[10px] px-2.5 py-0.5 rounded-md font-semibold uppercase border ${
+                        currentProfile.review_status === 'approved'
+                          ? 'bg-[#1D261D] text-[#9BC49E] border-[#334434]'
+                          : currentProfile.review_status === 'rejected'
+                          ? 'bg-[#C51F3A]/15 text-[#F28B9C] border-[#C51F3A]/35'
+                          : 'bg-[#292115] text-[#DFAC5C] border-[#4A3921]'
+                      }`}
+                    >
+                      {currentProfile.review_status === 'approved'
+                        ? 'Approved Style Profile'
+                        : currentProfile.review_status === 'rejected'
+                        ? 'Rejected Style Profile'
+                        : 'Needs User Review'}
                     </span>
                   )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Right Column: Memory & Style Details */}
-        <div className="md:col-span-2 bg-white rounded-xl border border-[#E5E7EB] shadow-2xs p-6 space-y-6 flex flex-col h-[720px] overflow-y-auto">
-          {/* Contact Header & Tabs */}
-          <div className="flex items-center justify-between border-b border-[#F1F5F9] pb-4">
-            <div>
-              <h2 className="text-lg font-bold text-[#172033] flex items-center gap-2">
-                {selectedContact?.display_name || selectedContact?.name || 'Contact'}
-                {currentProfile && (
-                  <span className={`text-xs px-2.5 py-0.5 rounded-full font-semibold uppercase ${
-                    currentProfile.review_status === 'approved' ? 'bg-emerald-100 text-emerald-800' :
-                    currentProfile.review_status === 'rejected' ? 'bg-red-100 text-red-800' :
-                    'bg-amber-100 text-amber-800'
-                  }`}>
-                    {currentProfile.review_status === 'approved' ? 'Approved Style Profile' :
-                     currentProfile.review_status === 'rejected' ? 'Rejected Style Profile' :
-                     'Needs User Review'}
-                  </span>
-                )}
-              </h2>
-              <p className="text-xs text-[#64748B]">
-                {currentProfile ? `Sample size: ${currentFingerprint.sample_size_non_media_outgoing || 0} messages • Confidence: ${Math.round((currentProfile.confidence || 0) * 100)}%` : 'No custom style profile seeded yet'}
-              </p>
-            </div>
-
-            <div className="flex items-center gap-1 bg-[#F8FAFC] p-1 border border-[#E2E8F0] rounded-lg">
-              <button
-                onClick={() => setActiveTab('style')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition ${
-                  activeTab === 'style' ? 'bg-white text-[#172033] shadow-2xs' : 'text-[#64748B]'
-                }`}
-              >
-                Writing Style
-              </button>
-              <button
-                onClick={() => setActiveTab('summary')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition ${
-                  activeTab === 'summary' ? 'bg-white text-[#172033] shadow-2xs' : 'text-[#64748B]'
-                }`}
-              >
-                Overview
-              </button>
-              <button
-                onClick={() => setActiveTab('facts')}
-                className={`px-3 py-1.5 text-xs font-semibold rounded-md transition ${
-                  activeTab === 'facts' ? 'bg-white text-[#172033] shadow-2xs' : 'text-[#64748B]'
-                }`}
-              >
-                Custom Facts
-              </button>
-            </div>
-          </div>
-
-          {/* Tab 1: Writing Style */}
-          {activeTab === 'style' && (
-            <div className="space-y-6">
-              {/* Approval Action Bar */}
-              {currentProfile && (
-                <div className="p-4 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl flex items-center justify-between">
-                  <div>
-                    <h4 className="text-xs font-bold text-[#172033]">Provisional Writing Profile</h4>
-                    <p className="text-[11px] text-[#64748B]">
-                      Extracted from historical WhatsApp conversations. Approve to allow ChatPilot AI to mirror these traits.
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => handleStatusChange('rejected')}
-                      disabled={isUpdatingStatus}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold bg-white border border-red-200 text-red-700 hover:bg-red-50 rounded-lg transition"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                      Reject
-                    </button>
-                    <button
-                      onClick={() => handleStatusChange('approved')}
-                      disabled={isUpdatingStatus}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold bg-[#16A34A] text-white hover:bg-[#15803D] rounded-lg transition shadow-2xs"
-                    >
-                      <Check className="w-3.5 h-3.5" />
-                      Approve Style
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* Metrics Grid */}
-              <div className="grid grid-cols-3 gap-4">
-                <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
-                  <div className="text-xs text-[#64748B]">Avg Words / Message</div>
-                  <div className="text-xl font-bold text-[#172033]">
-                    {currentFingerprint.average_words_per_message || 5.4} words
-                  </div>
-                  <div className="text-[11px] text-[#64748B]">Concise chat style</div>
-                </div>
-
-                <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
-                  <div className="text-xs text-[#64748B]">Short Messages (&le; 5 words)</div>
-                  <div className="text-xl font-bold text-emerald-700">
-                    {Math.round((currentFingerprint.short_message_ratio_le_5_words || 0.72) * 100)}%
-                  </div>
-                  <div className="text-[11px] text-[#64748B]">Rapid response ratio</div>
-                </div>
-
-                <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-1">
-                  <div className="text-xs text-[#64748B]">Sample Analyzed</div>
-                  <div className="text-xl font-bold text-purple-700">
-                    {currentFingerprint.sample_size_non_media_outgoing || 120}
-                  </div>
-                  <div className="text-[11px] text-[#64748B]">Outgoing texts</div>
-                </div>
-              </div>
-
-              {/* Language Signals & Code Mixing */}
-              <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-3">
-                <h4 className="text-xs font-bold text-[#172033] flex items-center gap-1.5">
-                  <Tag className="w-3.5 h-3.5 text-emerald-600" />
-                  Language Signals & Mixing
-                </h4>
-                <div className="flex flex-wrap gap-2">
-                  {(currentFingerprint.language_signals || ['Tamil transliteration / Tanglish mixing', 'English']).map((sig: string, idx: number) => (
-                    <span key={idx} className="px-3 py-1 bg-white border border-[#CBD5E1] rounded-full text-xs font-medium text-[#1E293B]">
-                      {sig}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Frequent Content Words */}
-              <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-3">
-                <h4 className="text-xs font-bold text-[#172033] flex items-center gap-1.5">
-                  <BarChart2 className="w-3.5 h-3.5 text-blue-600" />
-                  Top Vocabulary & Colloquial Words
-                </h4>
-                <div className="flex flex-wrap gap-2">
-                  {(currentFingerprint.frequent_content_words || [["send", 31], ["da", 28], ["heyy", 20], ["bro", 16], ["ppt", 14]]).map(([word, freq]: any, idx: number) => (
-                    <span key={idx} className="px-3 py-1 bg-white border border-blue-200 text-blue-900 rounded-lg text-xs font-mono">
-                      {word} <span className="text-blue-500 font-sans text-[11px]">({freq})</span>
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Tab 2: Overview */}
-          {activeTab === 'summary' && (
-            <div className="space-y-4">
-              <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2">
-                <div className="text-xs font-semibold text-[#64748B] uppercase tracking-wider">Conversation Context</div>
-                <p className="text-sm text-[#172033] leading-relaxed">
-                  Historical 1-on-1 WhatsApp chat history imported from verified package. Tone is casual and colloquial with natural Tamil + English transliteration.
+                </h2>
+                <p className="font-mono text-[11px] text-[#96939A] mt-1">
+                  {currentProfile
+                    ? `Sample size: ${currentFingerprint.sample_size_non_media_outgoing || 0} messages · Confidence: ${Math.round((currentProfile.confidence || 0) * 100)}%`
+                    : 'No custom style profile seeded yet'}
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 gap-4 text-xs">
-                <div className="p-3 bg-white border border-[#E2E8F0] rounded-xl">
-                  <span className="text-[#64748B] block mb-1">Export Range:</span>
-                  <span className="font-semibold text-[#172033]">
-                    {currentEvidence.date_range?.first_date_string || '2025'} &rarr; {currentEvidence.date_range?.last_date_string || '2026'}
-                  </span>
-                </div>
-                <div className="p-3 bg-white border border-[#E2E8F0] rounded-xl">
-                  <span className="text-[#64748B] block mb-1">Total Recorded:</span>
-                  <span className="font-semibold text-[#172033]">
-                    {currentEvidence.message_counts?.total_records || 'Historical'} messages
-                  </span>
-                </div>
+              <div className="flex items-center gap-1 bg-[#101013] p-1 border border-white/[0.08] rounded-xl">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('style')}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-lg transition ${
+                    activeTab === 'style' ? 'bg-[#C51F3A] text-[#F4F0EB]' : 'text-[#96939A] hover:text-[#F4F0EB]'
+                  }`}
+                >
+                  Writing Style
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('summary')}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-lg transition ${
+                    activeTab === 'summary' ? 'bg-[#C51F3A] text-[#F4F0EB]' : 'text-[#96939A] hover:text-[#F4F0EB]'
+                  }`}
+                >
+                  Overview
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('facts')}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-lg transition ${
+                    activeTab === 'facts' ? 'bg-[#C51F3A] text-[#F4F0EB]' : 'text-[#96939A] hover:text-[#F4F0EB]'
+                  }`}
+                >
+                  Custom Facts
+                </button>
               </div>
             </div>
-          )}
 
-          {/* Tab 3: Custom Facts */}
-          {activeTab === 'facts' && (
-            <div className="space-y-4">
-              <form onSubmit={handleAddFact} className="flex gap-2">
-                <input
-                  type="text"
-                  placeholder="Key (e.g. Favorite Subject, Work Role)"
-                  value={newKey}
-                  onChange={(e) => setNewKey(e.target.value)}
-                  className="flex-1 px-3 py-2 border border-[#E2E8F0] rounded-lg text-xs focus:outline-none focus:border-[#16A34A]"
-                />
-                <input
-                  type="text"
-                  placeholder="Value (e.g. Distributed Computing)"
-                  value={newVal}
-                  onChange={(e) => setNewVal(e.target.value)}
-                  className="flex-2 px-3 py-2 border border-[#E2E8F0] rounded-lg text-xs focus:outline-none focus:border-[#16A34A]"
-                />
-                <button
-                  type="submit"
-                  className="px-3 py-2 bg-[#16A34A] text-white rounded-lg text-xs font-semibold hover:bg-[#15803D]"
-                >
-                  <Plus className="w-4 h-4" />
-                </button>
-              </form>
-
-              <div className="divide-y divide-[#F1F5F9] border border-[#E2E8F0] rounded-xl overflow-hidden">
-                {facts.length === 0 ? (
-                  <div className="p-6 text-center text-xs text-[#94A3B8]">No custom facts stored for this contact yet.</div>
-                ) : (
-                  facts.map((fact) => (
-                    <div key={fact.id} className="p-3 flex items-center justify-between text-xs hover:bg-[#F8FAFC]">
-                      <div>
-                        <span className="font-semibold text-[#172033]">{fact.memory_key}: </span>
-                        <span className="text-[#64748B]">{fact.memory_value}</span>
-                      </div>
+            {/* Tab 1: Writing Style */}
+            {activeTab === 'style' && (
+              <div className="space-y-5">
+                {currentProfile && (
+                  <div className="p-4 bg-[#101013] border border-white/[0.08] rounded-xl flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h4 className="text-xs font-semibold text-[#F4F0EB]">Provisional Writing Profile</h4>
+                      <p className="text-[11px] text-[#96939A] mt-0.5">
+                        Extracted from historical WhatsApp conversations. Approve to allow ChatPilot AI to mirror these traits.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
                       <button
-                        onClick={() => handleDeleteFact(fact.id)}
-                        className="text-red-500 hover:text-red-700"
+                        type="button"
+                        onClick={() => handleStatusChange('rejected')}
+                        disabled={isUpdatingStatus}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold bg-[#151518] border border-white/[0.1] text-[#F28B9C] hover:bg-[#C51F3A]/15 rounded-lg transition"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <X className="w-3.5 h-3.5" />
+                        Reject
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleStatusChange('approved')}
+                        disabled={isUpdatingStatus}
+                        className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-semibold bg-[#263024] border border-[#455A42] text-[#D7EAD8] hover:bg-[#313E2E] rounded-lg transition"
+                      >
+                        <Check className="w-3.5 h-3.5" />
+                        Approve Style
                       </button>
                     </div>
-                  ))
+                  </div>
                 )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="p-4 rounded-xl bg-[#101013] border border-white/[0.06] space-y-1">
+                    <div className="font-mono text-[10px] uppercase tracking-wider text-[#96939A]">Avg Words / Msg</div>
+                    <div className="font-serif text-2xl font-semibold text-[#F4F0EB]">
+                      {currentFingerprint.average_words_per_message || 5.4}
+                    </div>
+                    <div className="text-[11px] text-[#6B6870]">Concise chat style</div>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-[#101013] border border-white/[0.06] space-y-1">
+                    <div className="font-mono text-[10px] uppercase tracking-wider text-[#96939A]">Short Messages (&le;5)</div>
+                    <div className="font-serif text-2xl font-semibold text-[#9BC49E]">
+                      {Math.round((currentFingerprint.short_message_ratio_le_5_words || 0.72) * 100)}%
+                    </div>
+                    <div className="text-[11px] text-[#6B6870]">Rapid response ratio</div>
+                  </div>
+
+                  <div className="p-4 rounded-xl bg-[#101013] border border-white/[0.06] space-y-1">
+                    <div className="font-mono text-[10px] uppercase tracking-wider text-[#96939A]">Sample Analyzed</div>
+                    <div className="font-serif text-2xl font-semibold text-[#F28B9C]">
+                      {currentFingerprint.sample_size_non_media_outgoing || 120}
+                    </div>
+                    <div className="text-[11px] text-[#6B6870]">Outgoing texts</div>
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-xl bg-[#101013] border border-white/[0.06] space-y-3">
+                  <h4 className="font-mono text-[10px] uppercase tracking-wider font-semibold text-[#96939A] flex items-center gap-1.5">
+                    <Tag className="w-3.5 h-3.5 text-[#9BC49E]" />
+                    Language Signals &amp; Mixing
+                  </h4>
+                  <div className="flex flex-wrap gap-2">
+                    {(currentFingerprint.language_signals || ['Tamil transliteration / Tanglish mixing', 'English']).map((sig: string, idx: number) => (
+                      <span key={idx} className="px-3 py-1 bg-[#151518] border border-white/[0.1] rounded-lg text-xs text-[#F4F0EB]">
+                        {sig}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-xl bg-[#101013] border border-white/[0.06] space-y-3">
+                  <h4 className="font-mono text-[10px] uppercase tracking-wider font-semibold text-[#96939A] flex items-center gap-1.5">
+                    <BarChart2 className="w-3.5 h-3.5 text-[#C51F3A]" />
+                    Top Vocabulary &amp; Colloquial Words
+                  </h4>
+                  <div className="flex flex-wrap gap-2">
+                    {(currentFingerprint.frequent_content_words || [['send', 31], ['da', 28], ['heyy', 20], ['bro', 16], ['ppt', 14]]).map(([word, freq]: any, idx: number) => (
+                      <span key={idx} className="px-3 py-1 bg-[#151518] border border-white/[0.08] text-[#F4F0EB] rounded-lg text-xs font-mono">
+                        {word} <span className="text-[#96939A] text-[11px]">({freq})</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
               </div>
-            </div>
-          )}
+            )}
+
+            {/* Tab 2: Overview */}
+            {activeTab === 'summary' && (
+              <div className="space-y-4">
+                <div className="p-4 rounded-xl bg-[#101013] border border-white/[0.06] space-y-2">
+                  <div className="font-mono text-[10px] font-semibold text-[#96939A] uppercase tracking-wider">Conversation Context</div>
+                  <p className="text-sm text-[#F4F0EB] leading-relaxed">
+                    Historical 1-on-1 WhatsApp chat history imported from verified package. Tone adapts naturally across English and regional colloquial patterns.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                  <div className="p-4 bg-[#101013] border border-white/[0.06] rounded-xl">
+                    <span className="font-mono text-[10px] uppercase text-[#96939A] block mb-1">Export Range</span>
+                    <span className="font-semibold text-[#F4F0EB]">
+                      {currentEvidence.date_range?.first_date_string || '2025'} &rarr; {currentEvidence.date_range?.last_date_string || '2026'}
+                    </span>
+                  </div>
+                  <div className="p-4 bg-[#101013] border border-white/[0.06] rounded-xl">
+                    <span className="font-mono text-[10px] uppercase text-[#96939A] block mb-1">Total Recorded</span>
+                    <span className="font-semibold text-[#F4F0EB]">
+                      {currentEvidence.message_counts?.total_records || 'Historical'} messages
+                    </span>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Tab 3: Custom Facts */}
+            {activeTab === 'facts' && (
+              <div className="space-y-4">
+                <form onSubmit={handleAddFact} className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    placeholder="Key (e.g. Role)"
+                    value={newKey}
+                    onChange={(e) => setNewKey(e.target.value)}
+                    className="flex-1 px-3 py-2 bg-[#101013] border border-white/[0.1] rounded-xl text-xs text-[#F4F0EB] placeholder-[#6B6870] focus:outline-none focus:border-[#C51F3A]"
+                  />
+                  <input
+                    type="text"
+                    placeholder="Value (e.g. Product Lead)"
+                    value={newVal}
+                    onChange={(e) => setNewVal(e.target.value)}
+                    className="flex-[2] px-3 py-2 bg-[#101013] border border-white/[0.1] rounded-xl text-xs text-[#F4F0EB] placeholder-[#6B6870] focus:outline-none focus:border-[#C51F3A]"
+                  />
+                  <button
+                    type="submit"
+                    className="px-4 py-2 bg-[#C51F3A] hover:bg-[#D62845] text-[#F4F0EB] rounded-xl text-xs font-semibold flex items-center justify-center"
+                  >
+                    <Plus className="w-4 h-4" />
+                  </button>
+                </form>
+
+                <div className="divide-y divide-white/[0.06] border border-white/[0.08] bg-[#101013] rounded-xl overflow-hidden">
+                  {facts.length === 0 ? (
+                    <div className="p-6 text-center text-xs text-[#6B6870]">No custom facts stored for this contact yet.</div>
+                  ) : (
+                    facts.map((fact) => (
+                      <div key={fact.id} className="p-3.5 flex items-center justify-between text-xs hover:bg-[#1B1B20]/60">
+                        <div>
+                          <span className="font-semibold text-[#F4F0EB]">{fact.memory_key}: </span>
+                          <span className="text-[#96939A]">{fact.memory_value}</span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteFact(fact.id)}
+                          className="text-[#96939A] hover:text-[#F28B9C] transition"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

@@ -132,283 +132,290 @@ export const AiProvidersView: React.FC = () => {
   const currentLimits = selectedProvider ? getModelLimits(selectedProvider.provider_name, model || selectedProvider.model_name) : null;
 
   return (
-    <div className="flex flex-col w-full min-h-screen bg-[#fbf9f6] text-[#1b1c1a] p-4 md:p-8 space-y-6">
-      {/* Header */}
-      <div className="pb-4 border-b border-[#c6c6cb]/60 flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 font-mono text-[10px] text-[#ac3400] uppercase font-bold tracking-widest mb-1">
-            <span className="w-2 h-2 rounded-full bg-[#ac3400]"></span>
-            <span>ROUTING // MULTI-MODEL DISPATCH & TOKEN QUOTAS</span>
+    <div className="min-h-full w-full bg-[#0B0B0D] text-[#F4F0EB] p-4 sm:p-6 lg:p-8">
+      <div className="max-w-[1360px] mx-auto space-y-6">
+        {/* Editorial Header */}
+        <header className="pb-5 border-b border-white/[0.08] flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#96939A]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#C51F3A]" />
+              <span>Routing // Multi-Model Dispatch &amp; Token Quotas</span>
+            </div>
+            <h1 className="font-serif text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#F4F0EB] leading-[1.12]">
+              AI Providers &amp; Model Limits
+            </h1>
+            <p className="font-sans text-sm text-[#96939A] max-w-2xl leading-relaxed">
+              Live token meters, provider rate limits, context windows, and latency diagnostics.
+            </p>
           </div>
-          <h1 className="font-serif text-2xl md:text-3xl font-bold tracking-tight text-[#1b1c1a]">
-            AI Providers & Model Limits
-          </h1>
-          <p className="font-serif text-xs md:text-sm text-[#46464b] mt-1">
-            Live token meters, provider rate limits, context windows, and latency diagnostics.
-          </p>
-        </div>
 
-        {/* Status Pill */}
-        <div className="flex items-center gap-2 self-start md:self-auto">
           <button
+            type="button"
             onClick={loadUsageMetrics}
-            className="px-3 py-1.5 rounded-full bg-white hover:bg-[#efeeeb] border border-[#c6c6cb] font-mono text-xs font-bold flex items-center gap-1.5 shadow-2xs transition"
+            className="px-3.5 py-2 rounded-xl bg-[#151518] hover:bg-[#1B1B20] border border-white/[0.1] font-mono text-xs font-semibold text-[#F4F0EB] flex items-center gap-2 transition self-start md:self-auto"
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${loadingUsage ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-[#96939A] ${loadingUsage ? 'animate-spin' : ''}`} />
             <span>Refresh Quotas</span>
           </button>
-        </div>
-      </div>
+        </header>
 
-      {/* Main Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Column: Provider Cards with Real Quotas & Token Usage */}
-        <div className="lg:col-span-5 space-y-3">
-          <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#46464b] block px-1">
-            INTEGRATED AI PROVIDERS ({providers.length})
-          </span>
+        {/* Main Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          {/* Left Column: Provider Cards with Real Quotas & Token Usage */}
+          <div className="lg:col-span-5 space-y-3">
+            <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#96939A] block px-1">
+              Integrated AI Providers ({providers.length})
+            </span>
 
-          <div className="space-y-3">
-            {providers.map((prov) => {
-              const isSelected = selectedProvider?.id === prov.id;
-              const stats = getProviderStats(prov.provider_name);
-              const limits = getModelLimits(prov.provider_name, prov.model_name);
+            <div className="space-y-3">
+              {providers.map((prov) => {
+                const isSelected = selectedProvider?.id === prov.id;
+                const stats = getProviderStats(prov.provider_name);
+                const limits = getModelLimits(prov.provider_name, prov.model_name);
 
-              return (
-                <div
-                  key={prov.id}
-                  onClick={() => handleSelectProvider(prov)}
-                  className={`p-4 rounded-2xl border transition-all duration-200 cursor-pointer ${
-                    isSelected
-                      ? 'bg-white border-[#1b1c1a] shadow-sm'
-                      : 'bg-[#f5f3f0] border-[#c6c6cb]/60 hover:bg-[#eae8e5]'
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-xl bg-[#efeeeb] border border-[#c6c6cb] flex items-center justify-center font-bold text-xs text-[#1b1c1a]">
-                        <Bot className="w-4 h-4 text-[#1b1c1a]" />
+                return (
+                  <button
+                    type="button"
+                    key={prov.id}
+                    onClick={() => handleSelectProvider(prov)}
+                    className={`w-full text-left p-4 rounded-2xl border transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#1B1B20] border-[#C51F3A]/60 shadow-[0_0_0_1px_rgba(197,31,58,0.2)]'
+                        : 'bg-[#151518] border-white/[0.08] hover:bg-[#1B1B20] hover:border-white/[0.14]'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-3 gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-[#101013] border border-white/[0.1] flex items-center justify-center shrink-0">
+                          <Bot className="w-4 h-4 text-[#C51F3A]" />
+                        </div>
+                        <div className="min-w-0">
+                          <h3 className="font-serif font-semibold text-base text-[#F4F0EB] leading-tight truncate">
+                            {prov.provider_name}
+                          </h3>
+                          <span className="font-mono text-[10px] text-[#6B6870] block">
+                            Priority #{prov.priority || 1}
+                          </span>
+                        </div>
                       </div>
-                      <div>
-                        <h3 className="font-serif font-bold text-base text-[#1b1c1a] leading-tight">
-                          {prov.provider_name}
-                        </h3>
-                        <span className="font-mono text-[10px] text-[#76777c] font-bold block">
-                          Priority #{prov.priority || 1}
-                        </span>
-                      </div>
-                    </div>
-                    <span className="px-2 py-0.5 rounded-full font-mono text-[9px] font-bold border bg-emerald-50 text-emerald-800 border-emerald-300">
-                      ONLINE
-                    </span>
-                  </div>
-
-                  {/* Model Tag */}
-                  <div className="p-2 rounded-xl bg-[#efeeeb]/70 border border-[#c6c6cb]/40 font-mono text-xs flex justify-between items-center mb-3">
-                    <span className="text-[#76777c]">MODEL:</span>
-                    <span className="font-bold text-[#1b1c1a] truncate max-w-[200px]">{prov.model_name}</span>
-                  </div>
-
-                  {/* Real Token Usage Dashboard Inside Provider Card */}
-                  <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#c6c6cb]/30 font-mono text-xs">
-                    <div className="bg-white/80 p-2 rounded-xl border border-[#c6c6cb]/40">
-                      <span className="text-[#76777c] block text-[9px] font-bold uppercase">Requests Today</span>
-                      <span className="font-bold text-[#1b1c1a] text-sm">{stats?.requests_today || 0}</span>
-                    </div>
-                    <div className="bg-white/80 p-2 rounded-xl border border-[#c6c6cb]/40">
-                      <span className="text-[#76777c] block text-[9px] font-bold uppercase">Tokens Today</span>
-                      <span className="font-bold text-[#ac3400] text-sm">
-                        {(stats?.total_tokens_today || 0).toLocaleString()}
+                      <span className="px-2 py-0.5 rounded-md font-mono text-[9px] font-semibold border bg-[#1D261D] text-[#9BC49E] border-[#334434] shrink-0">
+                        ONLINE
                       </span>
                     </div>
-                    <div className="bg-white/80 p-2 rounded-xl border border-[#c6c6cb]/40">
-                      <span className="text-[#76777c] block text-[9px] font-bold uppercase">Avg Latency</span>
-                      <span className="font-bold text-[#1b1c1a] text-sm">{stats?.avg_latency_ms || 218}ms</span>
-                    </div>
-                  </div>
 
-                  {/* Rate Limits & Quota Badge */}
-                  {limits && (
-                    <div className="mt-2.5 px-2.5 py-1 bg-[#efeeeb]/60 rounded-lg flex items-center justify-between font-mono text-[10px] text-[#46464b]">
-                      <span>Limit: {limits.rpm} RPM // {limits.rpd.toLocaleString()} RPD</span>
-                      <span className="text-[#ac3400] font-bold">{limits.tpm ? `${(limits.tpm/1000).toFixed(0)}k TPM` : 'PayGo'}</span>
+                    {/* Model Tag */}
+                    <div className="px-3 py-2 rounded-xl bg-[#101013] border border-white/[0.06] font-mono text-xs flex justify-between items-center mb-3 gap-2">
+                      <span className="text-[#6B6870]">MODEL</span>
+                      <span className="font-medium text-[#F4F0EB] truncate">{prov.model_name}</span>
                     </div>
+
+                    {/* Real Token Usage Dashboard Inside Provider Card */}
+                    <div className="grid grid-cols-3 gap-2 pt-2.5 border-t border-white/[0.06] font-mono text-xs">
+                      <div className="bg-[#101013] p-2.5 rounded-xl border border-white/[0.05]">
+                        <span className="text-[#6B6870] block text-[9px] uppercase mb-0.5">Requests</span>
+                        <span className="font-semibold text-[#F4F0EB] text-sm">{stats?.requests_today || 0}</span>
+                      </div>
+                      <div className="bg-[#101013] p-2.5 rounded-xl border border-white/[0.05]">
+                        <span className="text-[#6B6870] block text-[9px] uppercase mb-0.5">Tokens</span>
+                        <span className="font-semibold text-[#F28B9C] text-sm">
+                          {(stats?.total_tokens_today || 0).toLocaleString()}
+                        </span>
+                      </div>
+                      <div className="bg-[#101013] p-2.5 rounded-xl border border-white/[0.05]">
+                        <span className="text-[#6B6870] block text-[9px] uppercase mb-0.5">Latency</span>
+                        <span className="font-semibold text-[#F4F0EB] text-sm">{stats?.avg_latency_ms || 218}ms</span>
+                      </div>
+                    </div>
+
+                    {/* Rate Limits & Quota Badge */}
+                    {limits && (
+                      <div className="mt-2.5 px-2.5 py-1.5 bg-[#101013] border border-white/[0.05] rounded-lg flex items-center justify-between font-mono text-[10px] text-[#96939A]">
+                        <span>Limit: {limits.rpm} RPM // {limits.rpd.toLocaleString()} RPD</span>
+                        <span className="text-[#DFAC5C] font-semibold">
+                          {limits.tpm ? `${(limits.tpm / 1000).toFixed(0)}k TPM` : 'PayGo'}
+                        </span>
+                      </div>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Right Column: Model Limits Details & Parameters */}
+          <div className="lg:col-span-7 space-y-5">
+            {/* Detailed Model Limits & Quota Card */}
+            <div className="bg-[#151518] border border-white/[0.08] rounded-2xl p-5 sm:p-6 space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-white/[0.08] gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <Gauge className="w-5 h-5 text-[#C51F3A] shrink-0" />
+                  <h2 className="font-serif font-semibold text-lg text-[#F4F0EB] truncate">
+                    {selectedProvider?.provider_name || 'AI Engine'} Quota &amp; Capacity Ledger
+                  </h2>
+                </div>
+                <span className="font-mono text-[10px] font-semibold px-2.5 py-0.5 rounded-md bg-[#1D261D] text-[#9BC49E] border border-[#334434] uppercase shrink-0">
+                  {currentLimits?.tier || 'Active Tier'}
+                </span>
+              </div>
+
+              {/* Model Limits Grid */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs">
+                <div className="p-3 bg-[#101013] rounded-xl border border-white/[0.06]">
+                  <span className="text-[#6B6870] block text-[9px] uppercase mb-1">Rate Limit (RPM)</span>
+                  <span className="font-semibold text-sm text-[#F4F0EB]">{currentLimits?.rpm || 30} req/min</span>
+                </div>
+                <div className="p-3 bg-[#101013] rounded-xl border border-white/[0.06]">
+                  <span className="text-[#6B6870] block text-[9px] uppercase mb-1">Daily Limit (RPD)</span>
+                  <span className="font-semibold text-sm text-[#F4F0EB]">{(currentLimits?.rpd || 14400).toLocaleString()} / day</span>
+                </div>
+                <div className="p-3 bg-[#101013] rounded-xl border border-white/[0.06]">
+                  <span className="text-[#6B6870] block text-[9px] uppercase mb-1">Context Window</span>
+                  <span className="font-semibold text-sm text-[#F4F0EB]">{(currentLimits?.context_window || 32768).toLocaleString()}</span>
+                </div>
+                <div className="p-3 bg-[#101013] rounded-xl border border-white/[0.06]">
+                  <span className="text-[#6B6870] block text-[9px] uppercase mb-1">Max Output</span>
+                  <span className="font-semibold text-sm text-[#F4F0EB]">{(currentLimits?.max_output_tokens || 8192).toLocaleString()}</span>
+                </div>
+              </div>
+
+              {/* Quota Source Notice */}
+              <div className="px-3.5 py-2.5 bg-[#101013] rounded-xl border border-white/[0.06] flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-[#96939A]">
+                <span>
+                  Quota Policy: <strong className="text-[#F4F0EB]">{currentLimits?.quota_type || 'Authoritative Provider API Limits'}</strong>
+                </span>
+                <span className="text-[#9BC49E] font-semibold">100% OPERATIONAL</span>
+              </div>
+            </div>
+
+            {/* Hyperparameters Settings Box */}
+            <div className="bg-[#151518] border border-white/[0.08] rounded-2xl p-5 sm:p-6 space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+                <h2 className="font-serif font-semibold text-lg text-[#F4F0EB]">
+                  Generation Hyperparameters
+                </h2>
+                <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#C51F3A]">
+                  Active Route
+                </span>
+              </div>
+
+              <div className="space-y-4">
+                <div>
+                  <label className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#96939A] block mb-1.5">
+                    Model Identifier
+                  </label>
+                  <input
+                    type="text"
+                    value={model}
+                    onChange={(e) => setModel(e.target.value)}
+                    className="w-full p-2.5 bg-[#101013] border border-white/[0.1] rounded-xl font-mono text-xs text-[#F4F0EB] focus:outline-none focus:border-[#C51F3A]"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <div className="flex justify-between font-mono text-xs font-semibold mb-1.5">
+                      <span className="text-[#96939A]">TEMPERATURE</span>
+                      <span className="text-[#F4F0EB]">{temperature}</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="0"
+                      max="1"
+                      step="0.05"
+                      value={temperature}
+                      onChange={(e) => setTemperature(parseFloat(e.target.value))}
+                      className="w-full accent-[#C51F3A] cursor-pointer"
+                    />
+                  </div>
+                  <div>
+                    <div className="flex justify-between font-mono text-xs font-semibold mb-1.5">
+                      <span className="text-[#96939A]">MAX TOKENS</span>
+                      <span className="text-[#F4F0EB]">{maxTokens}</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="20"
+                      max="500"
+                      step="10"
+                      value={maxTokens}
+                      onChange={(e) => setMaxTokens(parseInt(e.target.value, 10))}
+                      className="w-full accent-[#C51F3A] cursor-pointer"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#96939A] block mb-1.5">
+                    System Prompt Directive
+                  </label>
+                  <textarea
+                    rows={3}
+                    value={systemPrompt}
+                    onChange={(e) => setSystemPrompt(e.target.value)}
+                    className="w-full p-3 bg-[#101013] border border-white/[0.1] rounded-xl font-sans text-xs text-[#F4F0EB] focus:outline-none focus:border-[#C51F3A] leading-relaxed"
+                  />
+                </div>
+
+                <div className="flex items-center justify-between pt-2">
+                  <button
+                    type="button"
+                    onClick={handleSaveSettings}
+                    disabled={saving}
+                    className="px-4 py-2.5 bg-[#C51F3A] hover:bg-[#D62845] text-[#F4F0EB] rounded-xl font-sans text-xs font-semibold transition shadow-[0_2px_12px_rgba(197,31,58,0.28)] disabled:opacity-50"
+                  >
+                    {saving ? 'Saving...' : 'Save Parameters'}
+                  </button>
+                  {saveSuccess && (
+                    <span className="font-mono text-xs text-[#9BC49E] font-medium">
+                      Parameters saved.
+                    </span>
                   )}
                 </div>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Right Column: Model Limits Details & Parameters */}
-        <div className="lg:col-span-7 space-y-5">
-          {/* Detailed Model Limits & Quota Card */}
-          <div className="bg-white border border-[#c6c6cb]/60 rounded-2xl p-5 md:p-6 shadow-2xs space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[#c6c6cb]/40">
-              <div className="flex items-center gap-2">
-                <Gauge className="w-5 h-5 text-[#ac3400]" />
-                <h2 className="font-serif font-bold text-lg text-[#1b1c1a]">
-                  {selectedProvider?.provider_name || 'AI Engine'} Quota & Capacity Ledger
-                </h2>
-              </div>
-              <span className="font-mono text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-300 uppercase">
-                {currentLimits?.tier || 'Active Tier'}
-              </span>
-            </div>
-
-            {/* Model Limits Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono text-xs">
-              <div className="p-3 bg-[#f5f3f0] rounded-xl border border-[#c6c6cb]/40">
-                <span className="text-[#76777c] block text-[10px] font-bold uppercase">Rate Limit (RPM)</span>
-                <span className="font-bold text-base text-[#1b1c1a]">{currentLimits?.rpm || 30} req/min</span>
-              </div>
-              <div className="p-3 bg-[#f5f3f0] rounded-xl border border-[#c6c6cb]/40">
-                <span className="text-[#76777c] block text-[10px] font-bold uppercase">Daily Limit (RPD)</span>
-                <span className="font-bold text-base text-[#1b1c1a]">{(currentLimits?.rpd || 14400).toLocaleString()} req/day</span>
-              </div>
-              <div className="p-3 bg-[#f5f3f0] rounded-xl border border-[#c6c6cb]/40">
-                <span className="text-[#76777c] block text-[10px] font-bold uppercase">Context Window</span>
-                <span className="font-bold text-base text-[#1b1c1a]">{(currentLimits?.context_window || 32768).toLocaleString()} tokens</span>
-              </div>
-              <div className="p-3 bg-[#f5f3f0] rounded-xl border border-[#c6c6cb]/40">
-                <span className="text-[#76777c] block text-[10px] font-bold uppercase">Max Output</span>
-                <span className="font-bold text-base text-[#1b1c1a]">{(currentLimits?.max_output_tokens || 8192).toLocaleString()} tokens</span>
               </div>
             </div>
 
-            {/* Quota Source Notice */}
-            <div className="p-3 bg-[#efeeeb] rounded-xl border border-[#c6c6cb]/40 flex items-center justify-between font-mono text-xs text-[#46464b]">
-              <span>Quota Policy: <strong className="text-[#1b1c1a]">{currentLimits?.quota_type || 'Authoritative Provider API Limits'}</strong></span>
-              <span className="text-emerald-700 font-bold">100% OPERATIONAL</span>
-            </div>
-          </div>
-
-          {/* Hyperparameters Settings Box */}
-          <div className="bg-white border border-[#c6c6cb]/60 rounded-2xl p-5 md:p-6 shadow-2xs space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[#c6c6cb]/40">
-              <h2 className="font-serif font-bold text-lg text-[#1b1c1a]">
-                Generation Hyperparameters
-              </h2>
-              <span className="font-mono text-xs font-bold text-[#ac3400]">
-                ACTIVE ROUTE
-              </span>
-            </div>
-
-            <div className="space-y-4">
-              <div>
-                <label className="font-mono text-xs font-bold uppercase tracking-wider text-[#46464b] block mb-1.5">
-                  Model Identifier:
-                </label>
-                <input
-                  type="text"
-                  value={model}
-                  onChange={(e) => setModel(e.target.value)}
-                  className="w-full p-2.5 bg-[#fbf9f6] border border-[#c6c6cb] rounded-xl font-mono text-xs focus:outline-none focus:border-[#1b1c1a]"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <div className="flex justify-between font-mono text-xs font-bold mb-1">
-                    <span className="text-[#46464b]">TEMPERATURE</span>
-                    <span className="text-[#1b1c1a]">{temperature}</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="0"
-                    max="1"
-                    step="0.05"
-                    value={temperature}
-                    onChange={(e) => setTemperature(parseFloat(e.target.value))}
-                    className="w-full accent-[#1b1c1a] cursor-pointer"
-                  />
+            {/* Latency Diagnostic Tool */}
+            <div className="bg-[#151518] border border-white/[0.08] rounded-2xl p-5 sm:p-6 space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
+                <div className="flex items-center gap-2">
+                  <Activity className="w-4 h-4 text-[#C51F3A]" />
+                  <h2 className="font-serif font-semibold text-lg text-[#F4F0EB]">
+                    Live Latency Diagnostic
+                  </h2>
                 </div>
-                <div>
-                  <div className="flex justify-between font-mono text-xs font-bold mb-1">
-                    <span className="text-[#46464b]">MAX TOKENS</span>
-                    <span className="text-[#1b1c1a]">{maxTokens}</span>
-                  </div>
-                  <input
-                    type="range"
-                    min="20"
-                    max="500"
-                    step="10"
-                    value={maxTokens}
-                    onChange={(e) => setMaxTokens(parseInt(e.target.value))}
-                    className="w-full accent-[#1b1c1a] cursor-pointer"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="font-mono text-xs font-bold uppercase tracking-wider text-[#46464b] block mb-1.5">
-                  System Prompt Directive:
-                </label>
-                <textarea
-                  rows={3}
-                  value={systemPrompt}
-                  onChange={(e) => setSystemPrompt(e.target.value)}
-                  className="w-full p-3 bg-[#fbf9f6] border border-[#c6c6cb] rounded-xl font-serif text-xs focus:outline-none focus:border-[#1b1c1a] leading-relaxed"
-                />
-              </div>
-
-              <div className="flex items-center justify-between pt-2">
-                <button
-                  onClick={handleSaveSettings}
-                  disabled={saving}
-                  className="px-4 py-2 bg-[#1b1c1a] hover:bg-[#30312f] text-white rounded-xl font-mono text-xs font-bold uppercase tracking-wider active:scale-95 transition shadow-2xs"
-                >
-                  {saving ? 'Saving...' : 'Save Parameters'}
-                </button>
-                {saveSuccess && (
-                  <span className="font-mono text-xs text-[#ac3400] font-bold animate-fade-in-up">
-                    Parameters Saved.
+                {testStatus && (
+                  <span className={`font-mono text-xs font-semibold ${testStatus.success ? 'text-[#9BC49E]' : 'text-[#F28B9C]'}`}>
+                    {testStatus.success ? `SUCCESS (${testStatus.latency}ms)` : 'TEST FAILED'}
                   </span>
                 )}
               </div>
-            </div>
-          </div>
 
-          {/* Latency Diagnostic Tool */}
-          <div className="bg-white border border-[#c6c6cb]/60 rounded-2xl p-5 md:p-6 shadow-2xs space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b border-[#c6c6cb]/40">
-              <div className="flex items-center gap-2">
-                <Activity className="w-4 h-4 text-[#ac3400]" />
-                <h2 className="font-serif font-bold text-lg text-[#1b1c1a]">
-                  Live Latency Diagnostic
-                </h2>
-              </div>
-              {testStatus && (
-                <span className={`font-mono text-xs font-bold ${testStatus.success ? 'text-emerald-700' : 'text-rose-700'}`}>
-                  {testStatus.success ? `SUCCESS (${testStatus.latency}ms)` : 'TEST FAILED'}
-                </span>
-              )}
-            </div>
-
-            <div className="space-y-3">
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={testInput}
-                  onChange={(e) => setTestInput(e.target.value)}
-                  placeholder="Type diagnostic prompt..."
-                  className="flex-1 p-2.5 bg-[#fbf9f6] border border-[#c6c6cb] rounded-xl font-serif text-xs focus:outline-none focus:border-[#1b1c1a]"
-                />
-                <button
-                  onClick={handleTestConnection}
-                  disabled={testing}
-                  className="px-4 py-2.5 bg-[#ac3400] hover:bg-[#832600] text-white rounded-xl font-mono text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 shadow-2xs transition active:scale-95 disabled:opacity-50"
-                >
-                  <Play className={`w-3.5 h-3.5 ${testing ? 'animate-spin' : ''}`} />
-                  <span>{testing ? 'Testing...' : 'Test Run'}</span>
-                </button>
-              </div>
-
-              {testOutput && (
-                <div className="p-3 bg-[#f5f3f0] border border-[#c6c6cb]/40 rounded-xl font-serif text-xs text-[#1b1c1a] italic">
-                  "{testOutput}"
+              <div className="space-y-3">
+                <div className="flex flex-col sm:flex-row gap-2.5">
+                  <input
+                    type="text"
+                    value={testInput}
+                    onChange={(e) => setTestInput(e.target.value)}
+                    placeholder="Type diagnostic prompt..."
+                    className="flex-1 p-2.5 bg-[#101013] border border-white/[0.1] rounded-xl font-sans text-xs text-[#F4F0EB] placeholder-[#6B6870] focus:outline-none focus:border-[#C51F3A]"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleTestConnection}
+                    disabled={testing}
+                    className="px-4 py-2.5 bg-[#1B1B20] hover:bg-[#24242A] border border-white/[0.12] text-[#F4F0EB] rounded-xl font-sans text-xs font-semibold flex items-center justify-center gap-2 transition disabled:opacity-50"
+                  >
+                    <Play className={`w-3.5 h-3.5 text-[#C51F3A] ${testing ? 'animate-spin' : ''}`} />
+                    <span>{testing ? 'Testing...' : 'Test Run'}</span>
+                  </button>
                 </div>
-              )}
+
+                {testOutput && (
+                  <div className="p-3.5 bg-[#101013] border border-white/[0.06] rounded-xl font-sans text-xs text-[#F4F0EB] leading-relaxed">
+                    &ldquo;{testOutput}&rdquo;
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>

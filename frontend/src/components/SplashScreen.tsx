@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Bot, Radio } from 'lucide-react';
+import { BrandMark } from './ui/BrandMark';
 
 interface SplashScreenProps {
   onComplete: () => void;
@@ -11,34 +11,32 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onComplete }) => {
   useEffect(() => {
     const timer = setTimeout(() => {
       setFading(true);
-      setTimeout(onComplete, 400);
-    }, 1500);
+      setTimeout(onComplete, 350);
+    }, 850);
 
     return () => clearTimeout(timer);
   }, [onComplete]);
 
   return (
-    <div className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#fbf9f6] text-[#1b1c1a] transition-opacity duration-400 font-sans select-none ${
-      fading ? 'opacity-0 pointer-events-none' : 'opacity-100'
-    }`}>
-      {/* Brand Emblem */}
+    <div
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0B0B0D] text-[#F4F0EB] transition-opacity duration-300 font-sans select-none ${
+        fading ? 'opacity-0 pointer-events-none' : 'opacity-100'
+      }`}
+    >
       <div className="relative flex flex-col items-center">
-        <div className="w-16 h-16 rounded-3xl bg-[#1b1c1a] text-white flex items-center justify-center shadow-md mb-4 transform transition-transform animate-bounce duration-1000">
-          <Bot className="w-8 h-8 text-[#ffb59d]" />
-        </div>
+        <BrandMark size="lg" className="mb-4" />
 
-        <h1 className="font-serif text-3xl font-bold tracking-tight text-[#1b1c1a] leading-tight">
-          ChatPilot AI
+        <h1 className="font-serif text-3xl font-semibold tracking-tight text-[#F4F0EB] leading-tight">
+          ChatPilot <span className="italic text-[#C51F3A] font-normal">AI</span>
         </h1>
-        <div className="flex items-center gap-2 mt-1.5 font-mono text-[11px] text-[#ac3400] font-bold tracking-widest uppercase">
-          <span className="w-2 h-2 rounded-full bg-[#ac3400] animate-pulse"></span>
-          <span>DISPATCH & OPERATOR TERMINAL</span>
+        <div className="flex items-center gap-2 mt-2.5 font-mono text-[10px] text-[#96939A] font-semibold tracking-[0.16em] uppercase">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#C51F3A] animate-pulse" />
+          <span>Conversation Intelligence Workspace</span>
         </div>
       </div>
 
-      {/* Archival Edition Footer */}
-      <div className="absolute bottom-10 font-mono text-[10px] text-[#76777c] font-bold uppercase tracking-wider">
-        SYS.01 // SUPABASE AUTHENTICATED GATEWAY
+      <div className="absolute bottom-10 font-mono text-[10px] text-[#6B6870] font-semibold uppercase tracking-[0.16em]">
+        Supabase Authenticated Gateway
       </div>
     </div>
   );
