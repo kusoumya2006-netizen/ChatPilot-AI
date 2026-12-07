@@ -4,6 +4,10 @@
 **Original creator:** Thoufikur Rahaman  
 **Original project:** [THOUFIKUR/CHATPILOT-AI](https://github.com/THOUFIKUR/CHATPILOT-AI)
 
+## Live Demo
+
+[ChatPilot AI — Production](https://chatpilot-ai-jade.vercel.app/)
+
 This is an independent copy maintained by Soumya K. The original project and its authorship remain credited to Thoufikur Rahaman.
 
 ## Contribution Focus
