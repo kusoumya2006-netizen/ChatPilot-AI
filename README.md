@@ -3,6 +3,14 @@
 </p>
 
 <p align="center">
+  <strong>ORIGINAL PROJECT BY <a href="https://github.com/THOUFIKUR">THOUFIKUR RAHAMAN</a></strong>
+  <br />
+  <sub>Independent rework and feature extensions by <a href="https://github.com/kusoumya2006-netizen">Soumya K</a> · Not the original creator</sub>
+</p>
+
+
+
+<p align="center">
   <a href="https://chatpilot-ai-jade.vercel.app/"><strong>✦ EXPLORE THE LIVE DEMO</strong></a>
   &nbsp; · &nbsp;
   <a href="#-what-it-does">Features</a>
@@ -69,14 +77,14 @@ It learns communication patterns from historical chats, supports context-aware r
 
 ## ✦ Who built what
 
-ChatPilot AI has an original foundation and an independently maintained extension. The work is presented separately to keep authorship clear.
+**ChatPilot AI is Thoufikur Rahaman's original project.** This repository is an independent rework of his project, with additional features and engineering changes by Soumya K. The distinction below is intentional: it credits the original product and identifies the later extensions without implying original authorship.
 
 <table>
   <tr>
     <td width="50%" valign="top">
 
 ### THOUFIKUR RAHAMAN
-**Original creator · Core project**
+**ORIGINAL CREATOR · ORIGINAL PROJECT**
 
 The original ChatPilot AI foundation, including:
 
@@ -93,7 +101,7 @@ The original ChatPilot AI foundation, including:
     <td width="50%" valign="top">
 
 ### SOUMYA K
-**Independent maintainer · Product extensions**
+**INDEPENDENT REWORK · ADDITIONAL CONTRIBUTIONS**
 
 Work added in this independently maintained repository:
 
@@ -112,7 +120,7 @@ Work added in this independently maintained repository:
 
 The original application and its core capabilities are credited to **Thoufikur Rahaman**. The action-tracking, commitment-management and related security/documentation work listed here are the independent extensions maintained by **Soumya K**.
 
-This is an attribution summary, not a claim that either person worked alone on every part of the wider project. See the source history for the exact evolution of the codebase.
+This repository does not claim ownership of the original ChatPilot AI. Thoufikur Rahaman remains the original creator. Soumya K's work is an independent rework and set of extensions built on top of that original project. See the source history for the evolution of this repository.
 
 ## ↳ From chat to follow-through
 
