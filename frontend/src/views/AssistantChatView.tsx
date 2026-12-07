@@ -77,13 +77,19 @@ interface Connector {
   last_sync?: string;
 }
 
-export const AssistantChatView: React.FC = () => {
+interface AssistantChatViewProps {
+  initialPrompt?: string;
+}
+
+export const AssistantChatView: React.FC<AssistantChatViewProps> = ({ initialPrompt = '' }) => {
   const [sessions, setSessions] = useState<Session[]>([]);
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
-  const [inputText, setInputText] = useState('');
+  const [inputText, setInputText] = useState(initialPrompt);
   const [loading, setLoading] = useState(false);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 768 : true
+  );
   const [searchSession, setSearchSession] = useState('');
   
   // Model & contact context
@@ -485,7 +491,7 @@ export const AssistantChatView: React.FC = () => {
   );
 
   return (
-    <div className="flex h-screen w-full bg-[#fbf9f6] text-[#1b1c1a] overflow-hidden font-sans relative">
+    <div className="flex h-full w-full bg-[#0B0B0D] text-[#F4F0EB] overflow-hidden font-sans relative">
       {/* Hidden File Input */}
       <input
         type="file"
@@ -496,21 +502,35 @@ export const AssistantChatView: React.FC = () => {
         className="hidden"
       />
 
-      {/* 1. SIDEBAR */}
-      <aside className={`transition-all duration-300 ease-in-out z-20 flex flex-col h-full bg-[#f5f3f0] border-r border-[#c6c6cb]/60 ${
-        sidebarOpen ? 'w-64 md:w-72' : 'w-0 -translate-x-full overflow-hidden border-none'
-      }`}>
-        <div className="p-3 border-b border-[#c6c6cb]/50 flex items-center justify-between">
+      {/* Mobile Sidebar Backdrop */}
+      {sidebarOpen && (
+        <div
+          onClick={() => setSidebarOpen(false)}
+          className="md:hidden fixed inset-0 bg-black/70 z-20"
+        />
+      )}
+
+      {/* 1. SESSIONS SIDEBAR */}
+      <aside
+        className={`transition-all duration-200 ease-out z-30 md:z-20 flex flex-col h-full bg-[#101013] border-r border-white/[0.08] shrink-0 ${
+          sidebarOpen
+            ? 'fixed md:relative inset-y-0 left-0 w-64 lg:w-72'
+            : 'w-0 -translate-x-full overflow-hidden border-none'
+        }`}
+      >
+        <div className="p-3 border-b border-white/[0.08] flex items-center justify-between gap-2">
           <button
+            type="button"
             onClick={createNewSession}
-            className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-white hover:bg-[#eae8e5] text-[#1b1c1a] border border-[#c6c6cb] rounded-xl text-xs font-semibold shadow-2xs transition"
+            className="flex-1 flex items-center justify-center gap-2 px-3 py-2 bg-[#151518] hover:bg-[#1B1B20] text-[#F4F0EB] border border-white/[0.1] rounded-xl text-xs font-semibold transition"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-3.5 h-3.5 text-[#C51F3A]" />
             <span>New chat</span>
           </button>
           <button
+            type="button"
             onClick={() => setSidebarOpen(false)}
-            className="p-2 ml-2 rounded-lg text-[#76777c] hover:bg-[#eae8e5] transition"
+            className="p-2 rounded-lg text-[#96939A] hover:text-[#F4F0EB] hover:bg-[#1B1B20] transition"
             title="Close sidebar"
           >
             <PanelLeftClose className="w-4 h-4" />
@@ -520,41 +540,47 @@ export const AssistantChatView: React.FC = () => {
         {/* Search */}
         <div className="px-3 pt-3">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-[#76777c]" />
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#6B6870]" />
             <input
               type="text"
-              placeholder="Search..."
+              placeholder="Search sessions..."
               value={searchSession}
               onChange={(e) => setSearchSession(e.target.value)}
-              className="w-full pl-8 pr-3 py-1.5 bg-white border border-[#c6c6cb]/70 rounded-lg text-xs focus:outline-none"
+              className="w-full pl-8 pr-3 py-1.5 bg-[#151518] border border-white/[0.08] rounded-xl text-xs text-[#F4F0EB] placeholder-[#6B6870] focus:outline-none focus:border-[#C51F3A]"
             />
           </div>
         </div>
 
         {/* Sessions list */}
         <div className="flex-1 overflow-y-auto px-3 py-3 space-y-1">
-          <span className="font-mono text-[10px] font-bold uppercase text-[#76777c] px-2 block mb-1">
-            RECENTS
+          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#6B6870] px-2 block mb-1.5">
+            Recents
           </span>
           {filteredSessions.map((s) => {
             const isActive = activeSessionId === s.id;
             return (
               <div
                 key={s.id}
-                onClick={() => setActiveSessionId(s.id)}
-                className={`group flex items-center justify-between px-3 py-2 rounded-xl text-xs cursor-pointer transition ${
+                onClick={() => {
+                  setActiveSessionId(s.id);
+                  if (typeof window !== 'undefined' && window.innerWidth < 768) {
+                    setSidebarOpen(false);
+                  }
+                }}
+                className={`group flex items-center justify-between px-3 py-2 rounded-xl text-xs cursor-pointer transition border ${
                   isActive
-                    ? 'bg-white font-bold text-[#1b1c1a] shadow-2xs border border-[#c6c6cb]/60'
-                    : 'text-[#46464b] hover:bg-[#eae8e5]'
+                    ? 'bg-[#1B1B20] font-semibold text-[#F4F0EB] border-[#C51F3A]/45'
+                    : 'text-[#96939A] border-transparent hover:bg-[#151518] hover:text-[#F4F0EB]'
                 }`}
               >
                 <div className="flex items-center gap-2 truncate">
-                  <MessageSquare className="w-3.5 h-3.5 shrink-0 text-[#76777c]" />
+                  <MessageSquare className={`w-3.5 h-3.5 shrink-0 ${isActive ? 'text-[#C51F3A]' : 'text-[#6B6870]'}`} />
                   <span className="truncate">{s.title || 'Untitled'}</span>
                 </div>
                 <button
+                  type="button"
                   onClick={(e) => handleDeleteSession(s.id, e)}
-                  className="opacity-0 group-hover:opacity-100 p-1 hover:text-rose-600 transition"
+                  className="opacity-0 group-hover:opacity-100 p-1 text-[#6B6870] hover:text-[#F28B9C] transition"
                   title="Delete chat"
                 >
                   <Trash2 className="w-3 h-3" />
@@ -566,30 +592,36 @@ export const AssistantChatView: React.FC = () => {
       </aside>
 
       {/* 2. MAIN CHAT AREA */}
-      <div className="flex-1 flex flex-col h-full overflow-hidden relative">
+      <div className="flex-1 flex flex-col h-full overflow-hidden relative min-w-0">
         {/* Top Navbar */}
-        <header className="h-14 border-b border-[#c6c6cb]/50 flex items-center justify-between px-4 md:px-6 bg-[#fbf9f6]/80 backdrop-blur-xs z-10">
-          <div className="flex items-center gap-3">
+        <header className="h-14 border-b border-white/[0.08] flex items-center justify-between px-4 sm:px-6 bg-[#0B0B0D]/90 backdrop-blur-sm z-10 gap-2">
+          <div className="flex items-center gap-3 min-w-0">
             {!sidebarOpen && (
               <button
+                type="button"
                 onClick={() => setSidebarOpen(true)}
-                className="p-1.5 rounded-lg text-[#76777c] hover:bg-[#efeeeb] transition"
+                className="p-1.5 rounded-lg text-[#96939A] hover:text-[#F4F0EB] hover:bg-[#151518] transition"
                 title="Open sidebar"
               >
                 <PanelLeftOpen className="w-4 h-4" />
               </button>
             )}
-            <h2 className="font-serif font-bold text-base text-[#1b1c1a]">Ask ChatPilot</h2>
+            <h2 className="font-serif font-semibold text-base text-[#F4F0EB] truncate">Ask ChatPilot</h2>
           </div>
 
-          <div className="flex items-center gap-2">
-            {/* Extensions & MCP Tools Button */}
+          <div className="flex items-center gap-2 shrink-0">
             <button
+              type="button"
               onClick={() => setShowConnectorsModal(true)}
-              className="px-3 py-1 bg-white hover:bg-[#efeeeb] border border-[#c6c6cb] rounded-full font-mono text-[11px] font-bold text-[#1b1c1a] flex items-center gap-1.5 shadow-2xs transition"
+              className="px-3 py-1.5 bg-[#151518] hover:bg-[#1B1B20] border border-white/[0.1] rounded-xl font-mono text-[11px] font-semibold text-[#F4F0EB] flex items-center gap-1.5 transition"
             >
-              <Boxes className="w-3.5 h-3.5 text-[#ac3400]" />
-              <span>Connectors & Tools ({connectors.length || 6})</span>
+              <Boxes className="w-3.5 h-3.5 text-[#C51F3A]" />
+              <span className="hidden sm:inline">
+                {connectors.length > 0 ? `Connectors & Tools (${connectors.length})` : 'Connectors & Tools'}
+              </span>
+              <span className="sm:hidden">
+                {connectors.length > 0 ? `Tools (${connectors.length})` : 'Tools'}
+              </span>
             </button>
 
             {/* Interactive One-Tap Model Switcher */}
@@ -597,17 +629,17 @@ export const AssistantChatView: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowModelMenu(!showModelMenu)}
-                className="px-3 py-1 bg-[#efeeeb] hover:bg-[#ede5dc] border border-[#c6c6cb]/60 rounded-full font-mono text-[11px] font-bold text-[#1b1c1a] flex items-center gap-1.5 transition shadow-2xs"
-                title="Tap to switch the active AI model globally"
+                className="px-3 py-1.5 bg-[#151518] hover:bg-[#1B1B20] border border-white/[0.1] rounded-xl font-mono text-[11px] font-semibold text-[#F4F0EB] flex items-center gap-1.5 transition"
+                title="Switch active AI model"
               >
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
-                <span>{selectedModel}</span>
-                <ChevronDown className="w-3 h-3 text-[#76777c]" />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#6E9A74] animate-pulse" />
+                <span className="max-w-[110px] sm:max-w-none truncate">{selectedModel}</span>
+                <ChevronDown className="w-3 h-3 text-[#96939A]" />
               </button>
 
               {showModelMenu && (
-                <div className="absolute right-0 top-9 w-64 bg-white border border-[#c6c6cb] rounded-2xl shadow-xl p-2 z-50 space-y-1 animate-in fade-in zoom-in-95 font-sans">
-                  <span className="font-mono text-[9px] uppercase font-bold text-[#76777c] px-2 block mb-1">
+                <div className="absolute right-0 top-10 w-64 bg-[#151518] border border-white/[0.12] rounded-2xl shadow-2xl p-2 z-50 space-y-1 font-sans">
+                  <span className="font-mono text-[9px] uppercase font-semibold tracking-wider text-[#96939A] px-2 block mb-1">
                     Select Active AI Model
                   </span>
                   {AVAILABLE_MODELS.map((m) => {
@@ -617,21 +649,23 @@ export const AssistantChatView: React.FC = () => {
                         key={m.model}
                         type="button"
                         onClick={() => handleSelectModel(m)}
-                        className={`w-full text-left px-2.5 py-2 rounded-xl text-xs transition flex items-center justify-between ${
+                        className={`w-full text-left px-2.5 py-2 rounded-xl text-xs transition flex items-center justify-between gap-2 ${
                           isCurrent
-                            ? 'bg-[#1b1c1a] text-white font-semibold'
-                            : 'hover:bg-[#fbf9f6] text-[#1b1c1a]'
+                            ? 'bg-[#C51F3A] text-[#F4F0EB] font-semibold'
+                            : 'hover:bg-[#1B1B20] text-[#F4F0EB]'
                         }`}
                       >
                         <div className="truncate">
                           <span className="block truncate">{m.label}</span>
-                          <span className={`font-mono text-[9px] ${isCurrent ? 'text-gray-300' : 'text-[#76777c]'}`}>
+                          <span className={`font-mono text-[9px] ${isCurrent ? 'text-[#F4F0EB]/80' : 'text-[#96939A]'}`}>
                             {m.speed}
                           </span>
                         </div>
-                        <span className={`font-mono text-[8px] font-bold px-1.5 py-0.5 rounded-full ${
-                          isCurrent ? 'bg-white/20 text-white' : 'bg-[#ede5dc] text-[#5e5f63]'
-                        }`}>
+                        <span
+                          className={`font-mono text-[8px] font-semibold px-1.5 py-0.5 rounded-md shrink-0 ${
+                            isCurrent ? 'bg-black/25 text-[#F4F0EB]' : 'bg-[#101013] text-[#96939A] border border-white/[0.08]'
+                          }`}
+                        >
                           {m.badge}
                         </span>
                       </button>
@@ -644,28 +678,27 @@ export const AssistantChatView: React.FC = () => {
         </header>
 
         {/* Chat Scroll Container */}
-        <div className="flex-1 overflow-y-auto p-4 md:p-8">
+        <div className="flex-1 overflow-y-auto p-4 sm:p-8">
           {messages.length === 0 ? (
             /* EMPTY STATE */
-            <div className="max-w-2xl mx-auto mt-12 md:mt-24 text-center space-y-6">
-              <div className="inline-flex items-center gap-2">
-                <span className="text-[#ac3400] text-xl font-serif">✻</span>
-                <h1 className="font-serif text-3xl md:text-4xl font-bold tracking-tight text-[#1b1c1a]">
+            <div className="max-w-2xl mx-auto mt-8 sm:mt-20 text-center space-y-6">
+              <div className="inline-flex items-center gap-2.5">
+                <span className="text-[#C51F3A] text-xl font-serif">✻</span>
+                <h1 className="font-serif text-3xl sm:text-4xl font-semibold tracking-[-0.02em] text-[#F4F0EB]">
                   {getGreeting()}
                 </h1>
               </div>
 
-              {/* Big Centered Claude-style Input Box */}
-              <div className="bg-white border border-[#c6c6cb] rounded-2xl shadow-sm p-4 text-left space-y-3">
-                {/* Attachments preview */}
+              {/* Main Composer Box */}
+              <div className="bg-[#151518] border border-white/[0.1] rounded-2xl p-4 text-left space-y-3 focus-within:border-[#C51F3A]/60 transition">
                 {attachments.length > 0 && (
-                  <div className="flex flex-wrap gap-2 pb-2 border-b border-[#c6c6cb]/30">
+                  <div className="flex flex-wrap gap-2 pb-2 border-b border-white/[0.06]">
                     {attachments.map((a) => (
-                      <div key={a.id} className="flex items-center gap-1.5 px-2.5 py-1 bg-[#efeeeb] rounded-xl text-xs font-mono text-[#1b1c1a] border border-[#c6c6cb]/60">
-                        <FileText className="w-3.5 h-3.5 text-[#ac3400]" />
+                      <div key={a.id} className="flex items-center gap-1.5 px-2.5 py-1 bg-[#101013] rounded-xl text-xs font-mono text-[#F4F0EB] border border-white/[0.08]">
+                        <FileText className="w-3.5 h-3.5 text-[#C51F3A]" />
                         <span className="truncate max-w-[140px]">{a.name}</span>
-                        <span className="text-[#76777c] text-[10px]">({(a.size/1024).toFixed(0)}KB)</span>
-                        <button onClick={() => handleRemoveAttachment(a.id)} className="hover:text-rose-600 p-0.5">
+                        <span className="text-[#6B6870] text-[10px]">({(a.size / 1024).toFixed(0)}KB)</span>
+                        <button type="button" onClick={() => handleRemoveAttachment(a.id)} className="text-[#96939A] hover:text-[#F28B9C] p-0.5">
                           <X className="w-3 h-3" />
                         </button>
                       </div>
@@ -683,13 +716,12 @@ export const AssistantChatView: React.FC = () => {
                       handleSendMessage();
                     }
                   }}
-                  placeholder="How can I help you today? (e.g. 'Make Parveen auto reply and select', 'Search my Drive', or attach files)"
-                  className="w-full bg-transparent resize-none text-base text-[#1b1c1a] placeholder:text-[#76777c] focus:outline-none"
+                  placeholder="How can I help today? (e.g. 'Enable Parveen auto-reply', 'Search Drive', or attach notes)"
+                  className="w-full bg-transparent resize-none text-sm sm:text-base text-[#F4F0EB] placeholder:text-[#6B6870] focus:outline-none"
                 />
 
-                <div className="flex items-center justify-between pt-2 border-t border-[#c6c6cb]/30">
+                <div className="flex items-center justify-between pt-2.5 border-t border-white/[0.06]">
                   <div className="flex items-center gap-2">
-                    {/* Claude-style Plus Button & Popover */}
                     <div className="relative">
                       <button
                         type="button"
@@ -698,119 +730,119 @@ export const AssistantChatView: React.FC = () => {
                           setShowPluginsFlyout(false);
                         }}
                         className={`w-7 h-7 rounded-xl flex items-center justify-center transition border ${
-                          showPlusMenu ? 'bg-[#1b1c1a] text-white border-[#1b1c1a]' : 'bg-[#f5f3f0] text-[#5e5f63] hover:text-[#1b1c1a] hover:bg-[#ede5dc] border-[#e3dad1]'
+                          showPlusMenu
+                            ? 'bg-[#C51F3A] text-[#F4F0EB] border-[#C51F3A]'
+                            : 'bg-[#101013] text-[#96939A] hover:text-[#F4F0EB] hover:bg-[#1B1B20] border-white/[0.1]'
                         }`}
-                        title="Upload files, add plugins, or configure MCP tools"
+                        title="Upload files or configure MCP tools"
                       >
                         <Plus className="w-4 h-4" />
                       </button>
 
-                      {/* Responsive Plus Actions Popover */}
                       {showPlusMenu && (
-                        <div className="absolute left-0 bottom-10 z-40 w-64 max-w-[calc(100vw-2rem)] bg-white border border-[#c6c6cb] rounded-2xl shadow-2xl p-2 space-y-1.5 animate-in fade-in zoom-in-95 font-sans">
-                          <span className="font-mono text-[9px] uppercase font-bold text-[#76777c] px-2 block mb-0.5">
-                            Actions & Integrations
+                        <div className="absolute left-0 bottom-10 z-40 w-64 max-w-[calc(100vw-2rem)] bg-[#151518] border border-white/[0.12] rounded-2xl shadow-2xl p-2 space-y-1.5 font-sans">
+                          <span className="font-mono text-[9px] uppercase font-semibold tracking-wider text-[#96939A] px-2 block mb-0.5">
+                            Actions &amp; Integrations
                           </span>
 
-                          {/* 1. Upload study files */}
                           <button
                             type="button"
                             onClick={() => {
                               fileInputRef.current?.click();
                               setShowPlusMenu(false);
                             }}
-                            className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs text-[#1b1c1a] hover:bg-[#fbf9f6] transition group"
+                            className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs text-[#F4F0EB] hover:bg-[#1B1B20] transition group"
                           >
                             <span className="flex items-center gap-2 font-medium">
-                              <Paperclip className="w-4 h-4 text-[#76777c] group-hover:text-[#c84b1a]" />
-                              <span>Upload & index notes</span>
+                              <Paperclip className="w-4 h-4 text-[#96939A] group-hover:text-[#C51F3A]" />
+                              <span>Upload &amp; index notes</span>
                             </span>
-                            <span className="font-mono text-[9px] text-[#8a8b90]">PDF/DOCX</span>
+                            <span className="font-mono text-[9px] text-[#6B6870]">PDF/DOCX</span>
                           </button>
 
-                          {/* 2. Voice input */}
                           <button
                             type="button"
                             onClick={() => {
                               setShowPlusMenu(false);
                               toggleVoiceRecording();
                             }}
-                            className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs transition group ${
-                              isRecording ? 'bg-red-50 text-red-700 font-bold' : 'text-[#1b1c1a] hover:bg-[#fbf9f6]'
+                            className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs transition ${
+                              isRecording ? 'bg-[#C51F3A]/20 text-[#F28B9C] font-semibold' : 'text-[#F4F0EB] hover:bg-[#1B1B20]'
                             }`}
                           >
                             <span className="flex items-center gap-2 font-medium">
-                              <Mic className={`w-4 h-4 ${isRecording ? 'text-red-600 animate-pulse' : 'text-[#76777c]'}`} />
+                              <Mic className={`w-4 h-4 ${isRecording ? 'text-[#C51F3A] animate-pulse' : 'text-[#96939A]'}`} />
                               <span>{isRecording ? 'Stop Recording' : 'Voice Dictation (Whisper)'}</span>
                             </span>
-                            <span className="font-mono text-[9px] text-[#8a8b90]">Audio</span>
+                            <span className="font-mono text-[9px] text-[#6B6870]">Audio</span>
                           </button>
 
-                          {/* 3. Google Workspace Connectors */}
-                          <div className="border-t border-[#ede5dc] pt-1.5 space-y-1">
-                            <span className="font-mono text-[9px] uppercase font-bold text-[#76777c] px-2 block">
+                          <div className="border-t border-white/[0.08] pt-1.5 space-y-1">
+                            <span className="font-mono text-[9px] uppercase font-semibold text-[#6B6870] px-2 block">
                               Cloud Integrations
                             </span>
 
-                            {/* Google Drive */}
-                            <div className="flex items-center justify-between px-2.5 py-1.5 rounded-xl hover:bg-[#fbf9f6] transition text-xs">
-                              <span className="flex items-center gap-2 font-medium text-[#1b1c1a] truncate">
-                                <FolderGit2 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
+                            <div className="flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs">
+                              <span className="flex items-center gap-2 font-medium text-[#F4F0EB] truncate">
+                                <FolderGit2 className="w-3.5 h-3.5 text-[#96939A] shrink-0" />
                                 <span className="truncate">Google Drive</span>
                               </span>
-                              <span className={`font-mono text-[9px] px-1.5 py-0.5 rounded-full font-bold ${
-                                connectors.find(c => c.id === 'google_drive')?.status === 'connected'
-                                  ? 'bg-emerald-100 text-emerald-800'
-                                  : 'bg-amber-100 text-amber-800'
-                              }`}>
-                                {connectors.find(c => c.id === 'google_drive')?.status === 'connected' ? 'Connected' : 'Setup Required'}
+                              <span
+                                className={`font-mono text-[9px] px-1.5 py-0.5 rounded-md border font-semibold ${
+                                  connectors.find((c) => c.id === 'google_drive')?.status === 'connected'
+                                    ? 'bg-[#1D261D] text-[#9BC49E] border-[#334434]'
+                                    : 'bg-[#292115] text-[#DFAC5C] border-[#4A3921]'
+                                }`}
+                              >
+                                {connectors.find((c) => c.id === 'google_drive')?.status === 'connected' ? 'Connected' : 'Setup'}
                               </span>
                             </div>
 
-                            {/* Gmail */}
-                            <div className="flex items-center justify-between px-2.5 py-1.5 rounded-xl hover:bg-[#fbf9f6] transition text-xs">
-                              <span className="flex items-center gap-2 font-medium text-[#1b1c1a] truncate">
-                                <Mail className="w-3.5 h-3.5 text-red-600 shrink-0" />
+                            <div className="flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs">
+                              <span className="flex items-center gap-2 font-medium text-[#F4F0EB] truncate">
+                                <Mail className="w-3.5 h-3.5 text-[#96939A] shrink-0" />
                                 <span className="truncate">Gmail</span>
                               </span>
-                              <span className={`font-mono text-[9px] px-1.5 py-0.5 rounded-full font-bold ${
-                                connectors.find(c => c.id === 'gmail')?.status === 'connected'
-                                  ? 'bg-emerald-100 text-emerald-800'
-                                  : 'bg-amber-100 text-amber-800'
-                              }`}>
-                                {connectors.find(c => c.id === 'gmail')?.status === 'connected' ? 'Connected' : 'Setup Required'}
+                              <span
+                                className={`font-mono text-[9px] px-1.5 py-0.5 rounded-md border font-semibold ${
+                                  connectors.find((c) => c.id === 'gmail')?.status === 'connected'
+                                    ? 'bg-[#1D261D] text-[#9BC49E] border-[#334434]'
+                                    : 'bg-[#292115] text-[#DFAC5C] border-[#4A3921]'
+                                }`}
+                              >
+                                {connectors.find((c) => c.id === 'gmail')?.status === 'connected' ? 'Connected' : 'Setup'}
                               </span>
                             </div>
 
-                            {/* Calendar */}
-                            <div className="flex items-center justify-between px-2.5 py-1.5 rounded-xl hover:bg-[#fbf9f6] transition text-xs">
-                              <span className="flex items-center gap-2 font-medium text-[#1b1c1a] truncate">
-                                <Calendar className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                            <div className="flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs">
+                              <span className="flex items-center gap-2 font-medium text-[#F4F0EB] truncate">
+                                <Calendar className="w-3.5 h-3.5 text-[#96939A] shrink-0" />
                                 <span className="truncate">Calendar</span>
                               </span>
-                              <span className={`font-mono text-[9px] px-1.5 py-0.5 rounded-full font-bold ${
-                                connectors.find(c => c.id === 'google_calendar')?.status === 'connected'
-                                  ? 'bg-emerald-100 text-emerald-800'
-                                  : 'bg-amber-100 text-amber-800'
-                              }`}>
-                                {connectors.find(c => c.id === 'google_calendar')?.status === 'connected' ? 'Connected' : 'Setup Required'}
+                              <span
+                                className={`font-mono text-[9px] px-1.5 py-0.5 rounded-md border font-semibold ${
+                                  connectors.find((c) => c.id === 'google_calendar')?.status === 'connected'
+                                    ? 'bg-[#1D261D] text-[#9BC49E] border-[#334434]'
+                                    : 'bg-[#292115] text-[#DFAC5C] border-[#4A3921]'
+                                }`}
+                              >
+                                {connectors.find((c) => c.id === 'google_calendar')?.status === 'connected' ? 'Connected' : 'Setup'}
                               </span>
                             </div>
                           </div>
 
-                          {/* Manage Connectors Button */}
-                          <div className="border-t border-[#ede5dc] pt-1">
+                          <div className="border-t border-white/[0.08] pt-1">
                             <button
                               type="button"
                               onClick={() => {
                                 setShowConnectorsModal(true);
                                 setShowPlusMenu(false);
                               }}
-                              className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold text-[#c84b1a] hover:bg-[#fbf9f6] transition"
+                              className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold text-[#C51F3A] hover:bg-[#1B1B20] transition"
                             >
                               <span className="flex items-center gap-1.5">
                                 <Boxes className="w-3.5 h-3.5" />
-                                <span>Manage Connectors & Auth</span>
+                                <span>Manage Connectors &amp; Auth</span>
                               </span>
                               <ChevronRight className="w-3.5 h-3.5" />
                             </button>
@@ -822,20 +854,26 @@ export const AssistantChatView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setShowAttachMenu(!showAttachMenu)}
-                      className="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-mono text-[#46464b] hover:bg-[#efeeeb] transition"
+                      className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono text-[#96939A] hover:text-[#F4F0EB] hover:bg-[#1B1B20] transition"
                     >
                       <span>+ {selectedContact}</span>
-                      <ChevronDown className="w-2.5 h-2.5 text-[#76777c]" />
+                      <ChevronDown className="w-2.5 h-2.5 text-[#6B6870]" />
                     </button>
 
                     {showAttachMenu && (
-                      <div className="absolute left-10 bottom-24 z-30 w-44 bg-white border border-[#c6c6cb] rounded-xl shadow-lg p-1 space-y-0.5">
-                        {['Parveen', 'Afiza 🌷🤍', 'All Contacts'].map(c => (
+                      <div className="absolute left-10 bottom-24 z-30 w-44 bg-[#151518] border border-white/[0.12] rounded-xl shadow-xl p-1 space-y-0.5">
+                        {['Parveen', 'Afiza 🌷🤍', 'All Contacts'].map((c) => (
                           <button
                             key={c}
-                            onClick={() => { setSelectedContact(c); setShowAttachMenu(false); }}
-                            className={`w-full text-left px-2 py-1.5 rounded-lg text-xs font-serif ${
-                              selectedContact === c ? 'bg-[#1b1c1a] text-white font-bold' : 'hover:bg-[#efeeeb]'
+                            type="button"
+                            onClick={() => {
+                              setSelectedContact(c);
+                              setShowAttachMenu(false);
+                            }}
+                            className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-sans ${
+                              selectedContact === c
+                                ? 'bg-[#C51F3A] text-[#F4F0EB] font-semibold'
+                                : 'text-[#96939A] hover:bg-[#1B1B20] hover:text-[#F4F0EB]'
                             }`}
                           >
                             {c}
@@ -846,14 +884,13 @@ export const AssistantChatView: React.FC = () => {
                   </div>
 
                   <div className="flex items-center gap-2">
-                    {/* Dedicated Voice Recording Mic Button */}
                     <button
                       type="button"
                       onClick={toggleVoiceRecording}
                       className={`w-8 h-8 rounded-full flex items-center justify-center transition ${
                         isRecording
-                          ? 'bg-red-600 text-white animate-pulse shadow-md'
-                          : 'bg-[#ede5dc] text-[#5e5f63] hover:text-[#1b1c1a] hover:bg-[#e3dad1]'
+                          ? 'bg-[#C51F3A] text-[#F4F0EB] animate-pulse'
+                          : 'bg-[#101013] border border-white/[0.1] text-[#96939A] hover:text-[#F4F0EB] hover:bg-[#1B1B20]'
                       }`}
                       title={isRecording ? 'Click to finish speaking' : 'Speak to ChatPilot (Voice Input via Whisper)'}
                     >
@@ -865,9 +902,9 @@ export const AssistantChatView: React.FC = () => {
                       onClick={() => handleSendMessage()}
                       disabled={!inputText.trim() && attachments.length === 0}
                       className={`w-8 h-8 rounded-full flex items-center justify-center transition ${
-                        (inputText.trim() || attachments.length > 0)
-                          ? 'bg-[#1b1c1a] text-white hover:bg-[#ac3400] active:scale-95'
-                          : 'bg-[#c6c6cb] text-white cursor-not-allowed'
+                        inputText.trim() || attachments.length > 0
+                          ? 'bg-[#C51F3A] text-[#F4F0EB] hover:bg-[#D62845] shadow-[0_2px_12px_rgba(197,31,58,0.3)]'
+                          : 'bg-[#1B1B20] text-[#6B6870] cursor-not-allowed'
                       }`}
                     >
                       <ArrowUp className="w-4 h-4" />
@@ -877,18 +914,19 @@ export const AssistantChatView: React.FC = () => {
               </div>
 
               {/* Suggestions pills */}
-              <div className="flex flex-wrap justify-center gap-2 pt-2">
+              <div className="flex flex-wrap justify-center gap-2 pt-1">
                 {[
                   "Enable Parveen's auto-reply",
-                  "Disable Afiza",
-                  "Search my Drive for project doc",
-                  "Show my calendar for tomorrow",
-                  "What did Parveen message today?"
+                  'Disable Afiza',
+                  'Search my Drive for project doc',
+                  'Show my calendar for tomorrow',
+                  'What did Parveen message today?',
                 ].map((s, i) => (
                   <button
                     key={i}
+                    type="button"
                     onClick={() => handleSendMessage(s)}
-                    className="px-3.5 py-1.5 rounded-full bg-[#efeeeb] hover:bg-[#e4e2df] text-xs text-[#46464b] transition font-serif shadow-2xs"
+                    className="px-3.5 py-1.5 rounded-xl bg-[#151518] hover:bg-[#1B1B20] border border-white/[0.08] text-xs text-[#96939A] hover:text-[#F4F0EB] transition font-sans"
                   >
                     {s}
                   </button>
@@ -897,7 +935,7 @@ export const AssistantChatView: React.FC = () => {
             </div>
           ) : (
             /* CONVERSATION MESSAGE LIST */
-            <div className="max-w-3xl mx-auto space-y-6 pb-32">
+            <div className="max-w-3xl mx-auto space-y-6 pb-36">
               {messages.map((m) => {
                 const isUser = m.role === 'user';
                 return (
@@ -906,17 +944,19 @@ export const AssistantChatView: React.FC = () => {
                     className={`flex gap-3 ${isUser ? 'justify-end' : 'justify-start'}`}
                   >
                     {!isUser && (
-                      <div className="w-8 h-8 rounded-2xl bg-[#1b1c1a] text-[#ffb59d] flex items-center justify-center shrink-0 mt-0.5 shadow-2xs">
+                      <div className="w-8 h-8 rounded-xl bg-[#C51F3A] text-[#F4F0EB] flex items-center justify-center shrink-0 mt-0.5">
                         <Bot className="w-4 h-4" />
                       </div>
                     )}
-                    <div className="max-w-[85%] md:max-w-[75%] space-y-1.5">
-                      {/* Attached files preview in message */}
+                    <div className="max-w-[85%] sm:max-w-[75%] space-y-1.5">
                       {m.attachments && m.attachments.length > 0 && (
                         <div className="flex flex-wrap gap-1.5 justify-end mb-1">
-                          {m.attachments.map(att => (
-                            <span key={att.id} className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-[#efeeeb] rounded-lg font-mono text-[10px] text-[#46464b] border border-[#c6c6cb]/40">
-                              <FileText className="w-3 h-3 text-[#ac3400]" />
+                          {m.attachments.map((att) => (
+                            <span
+                              key={att.id}
+                              className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-[#151518] rounded-lg font-mono text-[10px] text-[#96939A] border border-white/[0.08]"
+                            >
+                              <FileText className="w-3 h-3 text-[#C51F3A]" />
                               {att.name}
                             </span>
                           ))}
@@ -926,27 +966,23 @@ export const AssistantChatView: React.FC = () => {
                       <div
                         className={`p-4 rounded-2xl text-sm leading-relaxed ${
                           isUser
-                            ? 'bg-[#1b1c1a] text-white rounded-tr-xs'
-                            : 'bg-white border border-[#c6c6cb]/70 text-[#1b1c1a] rounded-tl-xs shadow-2xs'
+                            ? 'bg-[#C51F3A] text-[#F4F0EB] rounded-tr-xs'
+                            : 'bg-[#151518] border border-white/[0.08] text-[#F4F0EB] rounded-tl-xs'
                         }`}
                       >
                         <p className="whitespace-pre-wrap font-sans">{m.content}</p>
                       </div>
 
-                      {/* Assistant message metadata / copy */}
                       {!isUser && (
-                        <div className="flex items-center gap-3 text-[10px] font-mono text-[#76777c] px-1">
+                        <div className="flex items-center gap-3 text-[10px] font-mono text-[#6B6870] px-1">
                           <span>{m.metadata?.model || selectedModel}</span>
                           {m.metadata?.latency_ms ? <span>~{m.metadata.latency_ms}ms</span> : null}
                           <button
+                            type="button"
                             onClick={() => handleCopy(m.id, m.content)}
-                            className="hover:text-[#1b1c1a] transition flex items-center gap-1"
+                            className="hover:text-[#F4F0EB] transition flex items-center gap-1"
                           >
-                            {copiedId === m.id ? (
-                              <Check className="w-3 h-3 text-emerald-600" />
-                            ) : (
-                              <Copy className="w-3 h-3" />
-                            )}
+                            {copiedId === m.id ? <Check className="w-3 h-3 text-[#9BC49E]" /> : <Copy className="w-3 h-3" />}
                           </button>
                         </div>
                       )}
@@ -957,12 +993,12 @@ export const AssistantChatView: React.FC = () => {
 
               {loading && (
                 <div className="flex gap-3 items-center">
-                  <div className="w-8 h-8 rounded-2xl bg-[#1b1c1a] text-[#ffb59d] flex items-center justify-center shrink-0 shadow-2xs">
+                  <div className="w-8 h-8 rounded-xl bg-[#C51F3A] text-[#F4F0EB] flex items-center justify-center shrink-0">
                     <Bot className="w-4 h-4" />
                   </div>
-                  <div className="px-4 py-2.5 bg-white border border-[#c6c6cb]/70 rounded-2xl text-xs font-mono text-[#76777c] flex items-center gap-2 shadow-2xs">
-                    <span className="w-2 h-2 rounded-full bg-[#ac3400] animate-pulse"></span>
-                    <span>ChatPilot is processing tools & reasoning...</span>
+                  <div className="px-4 py-2.5 bg-[#151518] border border-white/[0.08] rounded-2xl text-xs font-mono text-[#96939A] flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-[#C51F3A] animate-pulse" />
+                    <span>ChatPilot is processing tools &amp; reasoning...</span>
                   </div>
                 </div>
               )}
@@ -974,15 +1010,14 @@ export const AssistantChatView: React.FC = () => {
         {/* Floating Bottom Input Bar for Active Chat */}
         {messages.length > 0 && (
           <div className="absolute bottom-4 left-0 right-0 px-4 flex justify-center pointer-events-none">
-            <div className="w-full max-w-3xl bg-white border border-[#c6c6cb] rounded-2xl shadow-lg p-3 pointer-events-auto space-y-2">
-              {/* Attachments preview inside active chat */}
+            <div className="w-full max-w-3xl bg-[#151518] border border-white/[0.12] rounded-2xl shadow-2xl p-3 pointer-events-auto space-y-2">
               {attachments.length > 0 && (
-                <div className="flex flex-wrap gap-2 pb-2 border-b border-[#c6c6cb]/30">
+                <div className="flex flex-wrap gap-2 pb-2 border-b border-white/[0.06]">
                   {attachments.map((a) => (
-                    <div key={a.id} className="flex items-center gap-1.5 px-2 py-0.5 bg-[#efeeeb] rounded-lg text-xs font-mono text-[#1b1c1a] border border-[#c6c6cb]/60">
-                      <FileText className="w-3 h-3 text-[#ac3400]" />
+                    <div key={a.id} className="flex items-center gap-1.5 px-2 py-0.5 bg-[#101013] rounded-lg text-xs font-mono text-[#F4F0EB] border border-white/[0.08]">
+                      <FileText className="w-3 h-3 text-[#C51F3A]" />
                       <span className="truncate max-w-[120px]">{a.name}</span>
-                      <button onClick={() => handleRemoveAttachment(a.id)} className="hover:text-rose-600">
+                      <button type="button" onClick={() => handleRemoveAttachment(a.id)} className="text-[#96939A] hover:text-[#F28B9C]">
                         <X className="w-3 h-3" />
                       </button>
                     </div>
@@ -1001,10 +1036,10 @@ export const AssistantChatView: React.FC = () => {
                   }
                 }}
                 placeholder="Reply to ChatPilot or instruct tool actions..."
-                className="w-full bg-transparent resize-none text-sm text-[#1b1c1a] placeholder:text-[#76777c] focus:outline-none max-h-32"
+                className="w-full bg-transparent resize-none text-sm text-[#F4F0EB] placeholder:text-[#6B6870] focus:outline-none max-h-32"
               />
 
-              <div className="flex items-center justify-between pt-1 border-t border-[#c6c6cb]/30">
+              <div className="flex items-center justify-between pt-1.5 border-t border-white/[0.06]">
                 <div className="flex items-center gap-2">
                   <div className="relative">
                     <button
@@ -1014,116 +1049,65 @@ export const AssistantChatView: React.FC = () => {
                         setShowPluginsFlyout(false);
                       }}
                       className={`w-7 h-7 rounded-xl flex items-center justify-center transition border ${
-                        showPlusMenu ? 'bg-[#1b1c1a] text-white border-[#1b1c1a]' : 'bg-[#f5f3f0] text-[#5e5f63] hover:text-[#1b1c1a] hover:bg-[#ede5dc] border-[#e3dad1]'
+                        showPlusMenu
+                          ? 'bg-[#C51F3A] text-[#F4F0EB] border-[#C51F3A]'
+                          : 'bg-[#101013] text-[#96939A] hover:text-[#F4F0EB] hover:bg-[#1B1B20] border-white/[0.1]'
                       }`}
-                      title="Upload files, add plugins, or configure MCP tools"
+                      title="Upload files or configure MCP tools"
                     >
                       <Plus className="w-4 h-4" />
                     </button>
 
-                    {/* Responsive Plus Actions Popover */}
                     {showPlusMenu && (
-                      <div className="absolute left-0 bottom-10 z-40 w-64 max-w-[calc(100vw-2rem)] bg-white border border-[#c6c6cb] rounded-2xl shadow-2xl p-2 space-y-1.5 animate-in fade-in zoom-in-95 font-sans">
-                        <span className="font-mono text-[9px] uppercase font-bold text-[#76777c] px-2 block mb-0.5">
-                          Actions & Integrations
+                      <div className="absolute left-0 bottom-10 z-40 w-64 max-w-[calc(100vw-2rem)] bg-[#151518] border border-white/[0.12] rounded-2xl shadow-2xl p-2 space-y-1.5 font-sans">
+                        <span className="font-mono text-[9px] uppercase font-semibold tracking-wider text-[#96939A] px-2 block mb-0.5">
+                          Actions &amp; Integrations
                         </span>
 
-                        {/* 1. Upload study files */}
                         <button
                           type="button"
                           onClick={() => {
                             fileInputRef.current?.click();
                             setShowPlusMenu(false);
                           }}
-                          className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs text-[#1b1c1a] hover:bg-[#fbf9f6] transition group"
+                          className="w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs text-[#F4F0EB] hover:bg-[#1B1B20] transition group"
                         >
                           <span className="flex items-center gap-2 font-medium">
-                            <Paperclip className="w-4 h-4 text-[#76777c] group-hover:text-[#c84b1a]" />
-                            <span>Upload & index notes</span>
+                            <Paperclip className="w-4 h-4 text-[#96939A] group-hover:text-[#C51F3A]" />
+                            <span>Upload &amp; index notes</span>
                           </span>
-                          <span className="font-mono text-[9px] text-[#8a8b90]">PDF/DOCX</span>
+                          <span className="font-mono text-[9px] text-[#6B6870]">PDF/DOCX</span>
                         </button>
 
-                        {/* 2. Voice input */}
                         <button
                           type="button"
                           onClick={() => {
                             setShowPlusMenu(false);
                             toggleVoiceRecording();
                           }}
-                          className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs transition group ${
-                            isRecording ? 'bg-red-50 text-red-700 font-bold' : 'text-[#1b1c1a] hover:bg-[#fbf9f6]'
+                          className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs transition ${
+                            isRecording ? 'bg-[#C51F3A]/20 text-[#F28B9C] font-semibold' : 'text-[#F4F0EB] hover:bg-[#1B1B20]'
                           }`}
                         >
                           <span className="flex items-center gap-2 font-medium">
-                            <Mic className={`w-4 h-4 ${isRecording ? 'text-red-600 animate-pulse' : 'text-[#76777c]'}`} />
+                            <Mic className={`w-4 h-4 ${isRecording ? 'text-[#C51F3A] animate-pulse' : 'text-[#96939A]'}`} />
                             <span>{isRecording ? 'Stop Recording' : 'Voice Dictation (Whisper)'}</span>
                           </span>
-                          <span className="font-mono text-[9px] text-[#8a8b90]">Audio</span>
+                          <span className="font-mono text-[9px] text-[#6B6870]">Audio</span>
                         </button>
 
-                        {/* 3. Google Workspace Connectors */}
-                        <div className="border-t border-[#ede5dc] pt-1.5 space-y-1">
-                          <span className="font-mono text-[9px] uppercase font-bold text-[#76777c] px-2 block">
-                            Cloud Integrations
-                          </span>
-
-                          <div className="flex items-center justify-between px-2.5 py-1.5 rounded-xl hover:bg-[#fbf9f6] transition text-xs">
-                            <span className="flex items-center gap-2 font-medium text-[#1b1c1a] truncate">
-                              <FolderGit2 className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                              <span className="truncate">Google Drive</span>
-                            </span>
-                            <span className={`font-mono text-[9px] px-1.5 py-0.5 rounded-full font-bold ${
-                              connectors.find(c => c.id === 'google_drive')?.status === 'connected'
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : 'bg-amber-100 text-amber-800'
-                            }`}>
-                              {connectors.find(c => c.id === 'google_drive')?.status === 'connected' ? 'Connected' : 'Setup Required'}
-                            </span>
-                          </div>
-
-                          <div className="flex items-center justify-between px-2.5 py-1.5 rounded-xl hover:bg-[#fbf9f6] transition text-xs">
-                            <span className="flex items-center gap-2 font-medium text-[#1b1c1a] truncate">
-                              <Mail className="w-3.5 h-3.5 text-red-600 shrink-0" />
-                              <span className="truncate">Gmail</span>
-                            </span>
-                            <span className={`font-mono text-[9px] px-1.5 py-0.5 rounded-full font-bold ${
-                              connectors.find(c => c.id === 'gmail')?.status === 'connected'
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : 'bg-amber-100 text-amber-800'
-                            }`}>
-                              {connectors.find(c => c.id === 'gmail')?.status === 'connected' ? 'Connected' : 'Setup Required'}
-                            </span>
-                          </div>
-
-                          <div className="flex items-center justify-between px-2.5 py-1.5 rounded-xl hover:bg-[#fbf9f6] transition text-xs">
-                            <span className="flex items-center gap-2 font-medium text-[#1b1c1a] truncate">
-                              <Calendar className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                              <span className="truncate">Calendar</span>
-                            </span>
-                            <span className={`font-mono text-[9px] px-1.5 py-0.5 rounded-full font-bold ${
-                              connectors.find(c => c.id === 'google_calendar')?.status === 'connected'
-                                ? 'bg-emerald-100 text-emerald-800'
-                                : 'bg-amber-100 text-amber-800'
-                            }`}>
-                              {connectors.find(c => c.id === 'google_calendar')?.status === 'connected' ? 'Connected' : 'Setup Required'}
-                            </span>
-                          </div>
-                        </div>
-
-                        {/* Manage Connectors Button */}
-                        <div className="border-t border-[#ede5dc] pt-1">
+                        <div className="border-t border-white/[0.08] pt-1">
                           <button
                             type="button"
                             onClick={() => {
                               setShowConnectorsModal(true);
                               setShowPlusMenu(false);
                             }}
-                            className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold text-[#c84b1a] hover:bg-[#fbf9f6] transition"
+                            className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-xl text-xs font-semibold text-[#C51F3A] hover:bg-[#1B1B20] transition"
                           >
                             <span className="flex items-center gap-1.5">
                               <Boxes className="w-3.5 h-3.5" />
-                              <span>Manage Connectors & Auth</span>
+                              <span>Manage Connectors &amp; Auth</span>
                             </span>
                             <ChevronRight className="w-3.5 h-3.5" />
                           </button>
@@ -1135,17 +1119,17 @@ export const AssistantChatView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="p-1 rounded-lg text-[#76777c] hover:text-[#1b1c1a] hover:bg-[#efeeeb] transition flex items-center gap-1 text-xs font-mono font-bold"
+                    className="p-1.5 rounded-lg text-[#96939A] hover:text-[#F4F0EB] hover:bg-[#1B1B20] transition flex items-center gap-1 text-xs font-mono"
                   >
                     <Paperclip className="w-3.5 h-3.5" />
-                    <span>Attach</span>
+                    <span className="hidden sm:inline">Attach</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={toggleVoiceRecording}
-                    className={`p-1.5 rounded-lg transition flex items-center gap-1 text-xs font-mono font-bold ${
-                      isRecording ? 'bg-red-500 text-white animate-pulse' : 'text-[#76777c] hover:text-[#1b1c1a] hover:bg-[#efeeeb]'
+                    className={`p-1.5 rounded-lg transition flex items-center gap-1 text-xs font-mono ${
+                      isRecording ? 'bg-[#C51F3A] text-[#F4F0EB] animate-pulse' : 'text-[#96939A] hover:text-[#F4F0EB] hover:bg-[#1B1B20]'
                     }`}
                     title={isRecording ? 'Stop voice recording' : 'Record voice (Groq Whisper)'}
                   >
@@ -1155,20 +1139,26 @@ export const AssistantChatView: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowAttachMenu(!showAttachMenu)}
-                    className="flex items-center gap-1 px-2 py-0.5 rounded-lg text-xs font-mono text-[#46464b] hover:bg-[#efeeeb] transition"
+                    className="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-mono text-[#96939A] hover:text-[#F4F0EB] hover:bg-[#1B1B20] transition"
                   >
                     <span>{selectedContact}</span>
-                    <ChevronDown className="w-2.5 h-2.5 text-[#76777c]" />
+                    <ChevronDown className="w-2.5 h-2.5 text-[#6B6870]" />
                   </button>
 
                   {showAttachMenu && (
-                    <div className="absolute left-4 bottom-14 z-30 w-44 bg-white border border-[#c6c6cb] rounded-xl shadow-lg p-1 space-y-0.5">
-                      {['Parveen', 'Afiza 🌷🤍', 'All Contacts'].map(c => (
+                    <div className="absolute left-4 bottom-14 z-30 w-44 bg-[#151518] border border-white/[0.12] rounded-xl shadow-xl p-1 space-y-0.5">
+                      {['Parveen', 'Afiza 🌷🤍', 'All Contacts'].map((c) => (
                         <button
                           key={c}
-                          onClick={() => { setSelectedContact(c); setShowAttachMenu(false); }}
-                          className={`w-full text-left px-2 py-1.5 rounded-lg text-xs font-serif ${
-                            selectedContact === c ? 'bg-[#1b1c1a] text-white font-bold' : 'hover:bg-[#efeeeb]'
+                          type="button"
+                          onClick={() => {
+                            setSelectedContact(c);
+                            setShowAttachMenu(false);
+                          }}
+                          className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs font-sans ${
+                            selectedContact === c
+                              ? 'bg-[#C51F3A] text-[#F4F0EB] font-semibold'
+                              : 'text-[#96939A] hover:bg-[#1B1B20] hover:text-[#F4F0EB]'
                           }`}
                         >
                           {c}
@@ -1183,9 +1173,9 @@ export const AssistantChatView: React.FC = () => {
                   onClick={() => handleSendMessage()}
                   disabled={!inputText.trim() && attachments.length === 0}
                   className={`w-8 h-8 rounded-full flex items-center justify-center transition ${
-                    (inputText.trim() || attachments.length > 0)
-                      ? 'bg-[#1b1c1a] text-white hover:bg-[#ac3400] active:scale-95'
-                      : 'bg-[#c6c6cb] text-white cursor-not-allowed'
+                    inputText.trim() || attachments.length > 0
+                      ? 'bg-[#C51F3A] text-[#F4F0EB] hover:bg-[#D62845]'
+                      : 'bg-[#1B1B20] text-[#6B6870] cursor-not-allowed'
                   }`}
                 >
                   <ArrowUp className="w-4 h-4" />
@@ -1196,57 +1186,57 @@ export const AssistantChatView: React.FC = () => {
         )}
       </div>
 
-      {/* 3. CLAUDE-INSPIRED CONNECTOR & MCP DIRECTORY MODAL */}
+      {/* 3. CONNECTOR & MCP DIRECTORY MODAL */}
       {showConnectorsModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-in fade-in duration-200">
-          <div className="w-full max-w-4xl bg-white rounded-3xl border border-[#c6c6cb] shadow-2xl p-6 sm:p-8 space-y-6 max-h-[90vh] flex flex-col animate-in zoom-in-95 duration-200">
-            {/* Header */}
-            <div className="flex items-center justify-between pb-4 border-b border-[#ede5dc]">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-[#1b1c1a] text-white flex items-center justify-center shadow-md shadow-[#1b1c1a]/15">
-                  <Boxes className="w-5 h-5 text-[#f8a88b]" />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+          <div className="w-full max-w-4xl bg-[#151518] rounded-2xl border border-white/[0.1] shadow-2xl p-6 sm:p-8 space-y-6 max-h-[90vh] flex flex-col">
+            <div className="flex items-center justify-between pb-4 border-b border-white/[0.08] gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-[#C51F3A]/15 border border-[#C51F3A]/35 text-[#F28B9C] flex items-center justify-center shrink-0">
+                  <Boxes className="w-5 h-5" />
                 </div>
-                <div>
-                  <h2 className="font-serif font-bold text-2xl text-[#1b1c1a]">
-                    Connector Directory & MCP Ecosystem
+                <div className="min-w-0">
+                  <h2 className="font-serif font-semibold text-xl sm:text-2xl text-[#F4F0EB] truncate">
+                    Connector Directory &amp; MCP Ecosystem
                   </h2>
-                  <p className="text-xs text-[#76777c] font-sans">
+                  <p className="text-xs text-[#96939A] font-sans truncate">
                     Integrate Google Workspace, GitHub, Supabase, and Model Context Protocol tools.
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => setShowAddMcpModal(true)}
-                  className="px-3 py-1.5 rounded-xl bg-[#c84b1a] hover:bg-[#a3370b] text-white text-xs font-serif font-bold shadow-xs transition flex items-center gap-1.5"
+                  className="px-3 py-1.5 rounded-xl bg-[#C51F3A] hover:bg-[#D62845] text-[#F4F0EB] text-xs font-sans font-semibold transition flex items-center gap-1.5"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>Add MCP Server</span>
+                  <span className="hidden sm:inline">Add MCP Server</span>
                 </button>
                 <button
+                  type="button"
                   onClick={() => {
                     setShowConnectorsModal(false);
                     setActiveConnectorDetail(null);
                   }}
-                  className="p-1.5 rounded-xl hover:bg-[#efeeeb] text-[#76777c] hover:text-[#1b1c1a] transition"
+                  className="p-1.5 rounded-lg hover:bg-[#1B1B20] text-[#96939A] hover:text-[#F4F0EB] transition"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
             </div>
 
-            {/* Filter Tabs & Search Bar */}
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
               <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0">
-                {(['all', 'connected', 'not_connected', 'attention'] as const).map(tab => (
+                {(['all', 'connected', 'not_connected', 'attention'] as const).map((tab) => (
                   <button
                     key={tab}
+                    type="button"
                     onClick={() => setFilterCategory(tab)}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-serif capitalize transition ${
-                      filterCategory === tab 
-                        ? 'bg-[#1b1c1a] text-white font-bold' 
-                        : 'bg-[#fbf9f6] border border-[#e3dad1] text-[#5e5f63] hover:text-[#1b1c1a]'
+                    className={`px-3 py-1.5 rounded-xl text-xs font-mono capitalize transition ${
+                      filterCategory === tab
+                        ? 'bg-[#C51F3A] text-[#F4F0EB] font-semibold'
+                        : 'bg-[#101013] border border-white/[0.08] text-[#96939A] hover:text-[#F4F0EB]'
                     }`}
                   >
                     {tab.replace('_', ' ')}
@@ -1255,21 +1245,20 @@ export const AssistantChatView: React.FC = () => {
               </div>
 
               <div className="relative w-full sm:w-64">
-                <Search className="w-3.5 h-3.5 text-[#8a8b90] absolute left-3 top-2.5 pointer-events-none" />
+                <Search className="w-3.5 h-3.5 text-[#6B6870] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={directorySearch}
                   onChange={(e) => setDirectorySearch(e.target.value)}
                   placeholder="Search connectors, tools..."
-                  className="w-full pl-8.5 pr-3 py-1.5 bg-[#fbf9f6] border border-[#e3dad1] rounded-xl text-xs text-[#1b1c1a] placeholder:text-[#9c9da2] focus:outline-none focus:border-[#c84b1a]"
+                  className="w-full pl-8 pr-3 py-1.5 bg-[#101013] border border-white/[0.1] rounded-xl text-xs text-[#F4F0EB] placeholder:text-[#6B6870] focus:outline-none focus:border-[#C51F3A]"
                 />
               </div>
             </div>
 
-            {/* Connectors Grid */}
             <div className="flex-1 overflow-y-auto pr-1 grid grid-cols-1 md:grid-cols-2 gap-3.5">
               {connectors
-                .filter(conn => {
+                .filter((conn) => {
                   if (filterCategory === 'connected' && conn.status !== 'connected') return false;
                   if (filterCategory === 'not_connected' && conn.status === 'connected') return false;
                   if (filterCategory === 'attention' && conn.status !== 'requires_attention' && conn.status !== 'blocked') return false;
@@ -1283,48 +1272,48 @@ export const AssistantChatView: React.FC = () => {
                   <div
                     key={conn.id}
                     onClick={() => setActiveConnectorDetail(conn)}
-                    className="p-4 rounded-2xl bg-white border border-[#e3dad1] hover:border-[#c84b1a]/60 hover:shadow-md transition cursor-pointer flex flex-col justify-between space-y-3 group"
+                    className="p-4 rounded-2xl bg-[#101013] border border-white/[0.08] hover:border-[#C51F3A]/50 transition cursor-pointer flex flex-col justify-between space-y-3 group"
                   >
                     <div>
                       <div className="flex items-center justify-between mb-2">
                         <div className="flex items-center gap-2.5">
-                          <div className="w-8 h-8 rounded-xl bg-[#fbf9f6] border border-[#ede5dc] flex items-center justify-center text-[#1b1c1a]">
-                            {conn.id === 'github' ? <GitBranch className="w-4 h-4 text-[#1b1c1a]" />
-                             : conn.id === 'google_drive' ? <FolderGit2 className="w-4 h-4 text-blue-600" />
-                             : conn.id === 'gmail' ? <Mail className="w-4 h-4 text-red-600" />
-                             : conn.id === 'google_calendar' ? <Calendar className="w-4 h-4 text-emerald-600" />
-                             : conn.id === 'google_docs' ? <FileText className="w-4 h-4 text-blue-500" />
-                             : conn.id === 'google_sheets' ? <LayoutGrid className="w-4 h-4 text-emerald-600" />
-                             : conn.id === 'supabase' ? <Database className="w-4 h-4 text-emerald-700" />
-                             : <Boxes className="w-4 h-4 text-[#c84b1a]" />}
+                          <div className="w-8 h-8 rounded-xl bg-[#151518] border border-white/[0.08] flex items-center justify-center text-[#F4F0EB]">
+                            {conn.id === 'github' ? <GitBranch className="w-4 h-4 text-[#F4F0EB]" />
+                              : conn.id === 'google_drive' ? <FolderGit2 className="w-4 h-4 text-[#96939A]" />
+                              : conn.id === 'gmail' ? <Mail className="w-4 h-4 text-[#C51F3A]" />
+                              : conn.id === 'google_calendar' ? <Calendar className="w-4 h-4 text-[#6E9A74]" />
+                              : conn.id === 'google_docs' ? <FileText className="w-4 h-4 text-[#96939A]" />
+                              : conn.id === 'google_sheets' ? <LayoutGrid className="w-4 h-4 text-[#6E9A74]" />
+                              : conn.id === 'supabase' ? <Database className="w-4 h-4 text-[#6E9A74]" />
+                              : <Boxes className="w-4 h-4 text-[#C51F3A]" />}
                           </div>
                           <div>
-                            <h4 className="font-serif font-bold text-sm text-[#1b1c1a] group-hover:text-[#c84b1a] transition">
+                            <h4 className="font-serif font-semibold text-sm text-[#F4F0EB] group-hover:text-[#F28B9C] transition">
                               {conn.name}
                             </h4>
-                            <span className="text-[10px] font-mono text-[#76777c]">{conn.category}</span>
+                            <span className="text-[10px] font-mono text-[#6B6870]">{conn.category}</span>
                           </div>
                         </div>
 
-                        {/* Status badge */}
-                        <span className={`px-2 py-0.5 rounded-full font-mono text-[9px] font-bold uppercase tracking-wider border ${
-                          conn.status === 'connected'
-                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                            : conn.status === 'requires_attention' || conn.status === 'blocked'
-                            ? 'bg-amber-50 text-amber-800 border-amber-200'
-                            : 'bg-stone-50 text-stone-700 border-stone-200'
-                        }`}>
+                        <span
+                          className={`px-2 py-0.5 rounded-md font-mono text-[9px] font-semibold uppercase tracking-wider border ${
+                            conn.status === 'connected'
+                              ? 'bg-[#1D261D] text-[#9BC49E] border-[#334434]'
+                              : conn.status === 'requires_attention' || conn.status === 'blocked'
+                              ? 'bg-[#292115] text-[#DFAC5C] border-[#4A3921]'
+                              : 'bg-[#151518] text-[#96939A] border-white/[0.08]'
+                          }`}
+                        >
                           {conn.status}
                         </span>
                       </div>
 
-                      <p className="font-mono text-[11px] text-[#76777c] truncate">{conn.account}</p>
+                      <p className="font-mono text-[11px] text-[#96939A] truncate">{conn.account}</p>
                     </div>
 
-                    {/* Bottom toolbar */}
-                    <div className="pt-2 border-t border-[#ede5dc]/60 flex items-center justify-between text-xs">
-                      <div className="flex items-center gap-1.5 font-mono text-[10px] text-[#5e5f63]">
-                        <Boxes className="w-3 h-3 text-[#c84b1a]" />
+                    <div className="pt-2.5 border-t border-white/[0.06] flex items-center justify-between text-xs">
+                      <div className="flex items-center gap-1.5 font-mono text-[10px] text-[#96939A]">
+                        <Boxes className="w-3 h-3 text-[#C51F3A]" />
                         <span>{conn.tools.length} active tools</span>
                       </div>
 
@@ -1333,7 +1322,7 @@ export const AssistantChatView: React.FC = () => {
                           type="button"
                           onClick={() => handleTestConnector(conn.id)}
                           disabled={testingConnectorId === conn.id}
-                          className="px-2 py-0.5 rounded-lg border border-[#c6c6cb] text-[10px] font-mono text-[#46464b] hover:bg-[#efeeeb] transition"
+                          className="px-2.5 py-0.5 rounded-lg border border-white/[0.1] text-[10px] font-mono text-[#96939A] hover:text-[#F4F0EB] hover:bg-[#1B1B20] transition"
                         >
                           {testingConnectorId === conn.id ? 'Testing...' : 'Test'}
                         </button>
@@ -1342,11 +1331,11 @@ export const AssistantChatView: React.FC = () => {
                           type="button"
                           onClick={() => handleToggleConnector(conn.id, conn.enabled !== false)}
                           className={`w-7 h-4 rounded-full transition p-0.5 flex items-center ${
-                            conn.enabled !== false ? 'bg-[#c84b1a] justify-end' : 'bg-[#c6c6cb] justify-start'
+                            conn.enabled !== false ? 'bg-[#C51F3A] justify-end' : 'bg-[#2A2A32] justify-start'
                           }`}
                           title={conn.enabled !== false ? 'Enabled for Assistant' : 'Disabled'}
                         >
-                          <span className="w-3 h-3 rounded-full bg-white shadow-xs" />
+                          <span className="w-3 h-3 rounded-full bg-[#F4F0EB]" />
                         </button>
                       </div>
                     </div>
@@ -1354,31 +1343,30 @@ export const AssistantChatView: React.FC = () => {
                 ))}
             </div>
 
-            {/* Test Connection Live Banner if present */}
             {testResult && (
-              <div className="p-3 bg-[#fdfaf6] border border-[#e8cbb6] rounded-2xl flex items-center justify-between text-xs animate-in fade-in">
+              <div className="p-3 bg-[#101013] border border-white/[0.1] rounded-xl flex items-center justify-between text-xs">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                  <span className="font-mono text-[#1b1c1a]">{testResult.details || 'Connection verified successfully.'}</span>
+                  <CheckCircle2 className="w-4 h-4 text-[#6E9A74]" />
+                  <span className="font-mono text-[#F4F0EB]">{testResult.details || 'Connection verified successfully.'}</span>
                   {testResult.latency_ms && (
-                    <span className="px-1.5 py-0.5 rounded-md bg-white border border-[#ede5dc] font-mono text-[10px] text-[#76777c]">
+                    <span className="px-1.5 py-0.5 rounded-md bg-[#151518] border border-white/[0.08] font-mono text-[10px] text-[#96939A]">
                       {testResult.latency_ms}ms
                     </span>
                   )}
                 </div>
-                <button onClick={() => setTestResult(null)} className="text-[#76777c] hover:text-[#1b1c1a]">✕</button>
+                <button type="button" onClick={() => setTestResult(null)} className="text-[#96939A] hover:text-[#F4F0EB]">✕</button>
               </div>
             )}
 
-            {/* Modal Footer */}
-            <div className="pt-3 border-t border-[#ede5dc] flex items-center justify-between text-xs text-[#76777c]">
-              <span>Active Connectors: {connectors.filter(c => c.enabled !== false).length} of {connectors.length} enabled</span>
+            <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between text-xs text-[#96939A]">
+              <span>Active Connectors: {connectors.filter((c) => c.enabled !== false).length} of {connectors.length} enabled</span>
               <button
+                type="button"
                 onClick={() => {
                   setShowConnectorsModal(false);
                   setActiveConnectorDetail(null);
                 }}
-                className="px-6 py-2 rounded-xl bg-[#1b1c1a] hover:bg-[#2c2d2a] text-white font-serif text-xs font-bold tracking-wide transition"
+                className="px-5 py-2 rounded-xl bg-[#C51F3A] hover:bg-[#D62845] text-[#F4F0EB] font-sans text-xs font-semibold transition"
               >
                 Done
               </button>
@@ -1387,81 +1375,84 @@ export const AssistantChatView: React.FC = () => {
         </div>
       )}
 
-      {/* 4. CONNECTOR DETAIL & PERMISSION INSPECTOR DRAWER */}
+      {/* 4. CONNECTOR DETAIL DRAWER */}
       {activeConnectorDetail && (
-        <div className="fixed inset-0 z-50 flex items-center justify-end bg-black/40 backdrop-blur-xs p-4 animate-in fade-in">
-          <div className="w-full max-w-md bg-white h-full max-h-[85vh] rounded-3xl border border-[#c6c6cb] shadow-2xl p-6 flex flex-col justify-between animate-in slide-in-from-right duration-200">
+        <div className="fixed inset-0 z-50 flex items-center justify-end bg-black/75 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md bg-[#151518] h-full max-h-[85vh] rounded-2xl border border-white/[0.1] shadow-2xl p-6 flex flex-col justify-between">
             <div className="space-y-5 overflow-y-auto pr-1">
-              <div className="flex items-center justify-between pb-3 border-b border-[#ede5dc]">
+              <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
                 <div>
-                  <h3 className="font-serif text-xl font-bold text-[#1b1c1a]">{activeConnectorDetail.name}</h3>
-                  <span className="text-xs text-[#76777c] font-mono">{activeConnectorDetail.category}</span>
+                  <h3 className="font-serif text-xl font-semibold text-[#F4F0EB]">{activeConnectorDetail.name}</h3>
+                  <span className="text-xs text-[#96939A] font-mono">{activeConnectorDetail.category}</span>
                 </div>
                 <button
+                  type="button"
                   onClick={() => setActiveConnectorDetail(null)}
-                  className="p-1 rounded-lg text-[#76777c] hover:text-[#1b1c1a]"
+                  className="p-1 rounded-lg text-[#96939A] hover:text-[#F4F0EB]"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              <div className="p-3 bg-[#fbf9f6] border border-[#ede5dc] rounded-2xl space-y-1 font-mono text-xs">
-                <div className="text-[#76777c]">ACCOUNT IDENTITY:</div>
-                <div className="font-bold text-[#1b1c1a]">{activeConnectorDetail.account}</div>
-                <div className="text-[10px] text-[#8a8b90] pt-1">LAST SYNC: {activeConnectorDetail.last_sync || 'Live Session'}</div>
+              <div className="p-3.5 bg-[#101013] border border-white/[0.08] rounded-xl space-y-1 font-mono text-xs">
+                <div className="text-[#6B6870] text-[10px]">ACCOUNT IDENTITY</div>
+                <div className="font-semibold text-[#F4F0EB]">{activeConnectorDetail.account}</div>
+                <div className="text-[10px] text-[#96939A] pt-1">LAST SYNC: {activeConnectorDetail.last_sync || 'Live Session'}</div>
               </div>
 
-              {/* Permissions list */}
               <div className="space-y-2">
-                <h5 className="font-serif text-xs font-bold text-[#1b1c1a] uppercase tracking-wider">
-                  Granted Scopes & Permissions:
+                <h5 className="font-mono text-[10px] font-semibold text-[#96939A] uppercase tracking-wider">
+                  Granted Scopes &amp; Permissions
                 </h5>
                 <div className="space-y-1.5">
-                  {activeConnectorDetail.permissions.map(p => (
-                    <div key={p} className="p-2 bg-[#fdfaf6] border border-[#ede5dc] rounded-xl flex items-center gap-2 text-xs font-mono text-[#46464b]">
-                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                  {activeConnectorDetail.permissions.map((p) => (
+                    <div key={p} className="p-2.5 bg-[#101013] border border-white/[0.06] rounded-xl flex items-center gap-2 text-xs font-mono text-[#F4F0EB]">
+                      <Check className="w-3.5 h-3.5 text-[#6E9A74]" />
                       <span>{p}</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              {/* Available Tools */}
               <div className="space-y-2">
-                <h5 className="font-serif text-xs font-bold text-[#1b1c1a] uppercase tracking-wider">
-                  Assistant Tools & Capabilities:
+                <h5 className="font-mono text-[10px] font-semibold text-[#96939A] uppercase tracking-wider">
+                  Assistant Tools &amp; Capabilities
                 </h5>
                 <div className="space-y-2">
-                  {activeConnectorDetail.tools.map(t => (
-                    <div key={t.name} className="p-2.5 bg-white border border-[#e3dad1] rounded-xl space-y-1">
-                      <div className="flex items-center justify-between">
-                        <span className="font-mono text-xs font-bold text-[#c84b1a]">{t.name}</span>
-                        <span className={`px-1.5 py-0.5 rounded-md font-mono text-[9px] uppercase ${
-                          t.type === 'read_only' ? 'bg-blue-50 text-blue-700' : 'bg-amber-50 text-amber-800'
-                        }`}>
+                  {activeConnectorDetail.tools.map((t) => (
+                    <div key={t.name} className="p-3 bg-[#101013] border border-white/[0.06] rounded-xl space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-xs font-semibold text-[#F28B9C]">{t.name}</span>
+                        <span
+                          className={`px-1.5 py-0.5 rounded-md font-mono text-[9px] uppercase border ${
+                            t.type === 'read_only'
+                              ? 'bg-[#1D261D] text-[#9BC49E] border-[#334434]'
+                              : 'bg-[#292115] text-[#DFAC5C] border-[#4A3921]'
+                          }`}
+                        >
                           {t.type}
                         </span>
                       </div>
-                      <p className="text-[11px] text-[#5e5f63] leading-relaxed">{t.description}</p>
+                      <p className="text-[11px] text-[#96939A] leading-relaxed">{t.description}</p>
                     </div>
                   ))}
                 </div>
               </div>
             </div>
 
-            <div className="pt-4 border-t border-[#ede5dc] flex items-center gap-2">
+            <div className="pt-4 border-t border-white/[0.08] flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => handleTestConnector(activeConnectorDetail.id)}
                 disabled={testingConnectorId === activeConnectorDetail.id}
-                className="flex-1 py-2.5 rounded-xl border border-[#c6c6cb] hover:bg-[#efeeeb] text-xs font-serif font-bold text-[#1b1c1a] transition"
+                className="flex-1 py-2.5 rounded-xl border border-white/[0.1] hover:bg-[#1B1B20] text-xs font-sans font-semibold text-[#F4F0EB] transition"
               >
                 {testingConnectorId === activeConnectorDetail.id ? 'Testing...' : 'Test Connection'}
               </button>
               <button
                 type="button"
                 onClick={() => setActiveConnectorDetail(null)}
-                className="flex-1 py-2.5 rounded-xl bg-[#1b1c1a] hover:bg-[#2c2d2a] text-white text-xs font-serif font-bold transition"
+                className="flex-1 py-2.5 rounded-xl bg-[#C51F3A] hover:bg-[#D62845] text-[#F4F0EB] text-xs font-sans font-semibold transition"
               >
                 Close Inspector
               </button>
@@ -1472,43 +1463,47 @@ export const AssistantChatView: React.FC = () => {
 
       {/* 5. ADD MCP SERVER MODAL */}
       {showAddMcpModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4 animate-in fade-in">
-          <div className="w-full max-w-md bg-white rounded-3xl border border-[#c6c6cb] shadow-2xl p-6 sm:p-7 space-y-5 animate-in zoom-in-95">
-            <div className="flex items-center justify-between pb-3 border-b border-[#ede5dc]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md bg-[#151518] rounded-2xl border border-white/[0.1] shadow-2xl p-6 sm:p-7 space-y-5">
+            <div className="flex items-center justify-between pb-3 border-b border-white/[0.08]">
               <div className="flex items-center gap-2.5">
-                <Boxes className="w-5 h-5 text-[#c84b1a]" />
-                <h3 className="font-serif text-lg font-bold text-[#1b1c1a]">Register MCP Server</h3>
+                <Boxes className="w-5 h-5 text-[#C51F3A]" />
+                <h3 className="font-serif text-lg font-semibold text-[#F4F0EB]">Register MCP Server</h3>
               </div>
-              <button onClick={() => setShowAddMcpModal(false)} className="text-[#76777c] hover:text-[#1b1c1a]">
+              <button type="button" onClick={() => setShowAddMcpModal(false)} className="text-[#96939A] hover:text-[#F4F0EB]">
                 ✕
               </button>
             </div>
 
             <form onSubmit={handleAddMcpServer} className="space-y-4 text-xs font-sans">
-              <div className="space-y-1">
-                <label className="font-serif font-bold text-[#1b1c1a]">Server Identifier Name</label>
+              <div className="space-y-1.5">
+                <label className="font-mono text-[10px] uppercase tracking-wider font-semibold text-[#96939A]">
+                  Server Identifier Name
+                </label>
                 <input
                   type="text"
                   required
                   value={newMcpName}
                   onChange={(e) => setNewMcpName(e.target.value)}
                   placeholder="e.g. Filesystem Tools or PostgreSQL MCP"
-                  className="w-full px-3 py-2 bg-[#fbf9f6] border border-[#e3dad1] rounded-xl text-[#1b1c1a] focus:outline-none focus:border-[#c84b1a]"
+                  className="w-full px-3 py-2.5 bg-[#101013] border border-white/[0.1] rounded-xl text-[#F4F0EB] placeholder-[#6B6870] focus:outline-none focus:border-[#C51F3A]"
                 />
               </div>
 
-              <div className="space-y-1">
-                <label className="font-serif font-bold text-[#1b1c1a]">Transport Protocol</label>
+              <div className="space-y-1.5">
+                <label className="font-mono text-[10px] uppercase tracking-wider font-semibold text-[#96939A]">
+                  Transport Protocol
+                </label>
                 <div className="grid grid-cols-3 gap-2">
-                  {(['stdio', 'sse', 'http'] as const).map(t => (
+                  {(['stdio', 'sse', 'http'] as const).map((t) => (
                     <button
                       key={t}
                       type="button"
                       onClick={() => setNewMcpTransport(t)}
-                      className={`py-1.5 rounded-xl border font-mono uppercase text-[11px] transition ${
+                      className={`py-2 rounded-xl border font-mono uppercase text-[11px] transition ${
                         newMcpTransport === t
-                          ? 'bg-[#1b1c1a] text-white border-[#1b1c1a] font-bold'
-                          : 'bg-[#fbf9f6] border-[#e3dad1] text-[#5e5f63]'
+                          ? 'bg-[#C51F3A] text-[#F4F0EB] border-[#C51F3A] font-semibold'
+                          : 'bg-[#101013] border-white/[0.1] text-[#96939A] hover:text-[#F4F0EB]'
                       }`}
                     >
                       {t}
@@ -1517,8 +1512,8 @@ export const AssistantChatView: React.FC = () => {
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <label className="font-serif font-bold text-[#1b1c1a]">
+              <div className="space-y-1.5">
+                <label className="font-mono text-[10px] uppercase tracking-wider font-semibold text-[#96939A]">
                   {newMcpTransport === 'stdio' ? 'Command Line Entrypoint' : 'Server Endpoint URL'}
                 </label>
                 <input
@@ -1526,8 +1521,8 @@ export const AssistantChatView: React.FC = () => {
                   required
                   value={newMcpCommand}
                   onChange={(e) => setNewMcpCommand(e.target.value)}
-                  placeholder={newMcpTransport === 'stdio' ? 'npx -y @modelcontextprotocol/server-filesystem C:\\' : 'http://localhost:8080/sse'}
-                  className="w-full px-3 py-2 font-mono bg-[#fbf9f6] border border-[#e3dad1] rounded-xl text-[#1b1c1a] focus:outline-none focus:border-[#c84b1a]"
+                  placeholder={newMcpTransport === 'stdio' ? 'npx -y @modelcontextprotocol/server-filesystem /path' : 'http://localhost:8080/sse'}
+                  className="w-full px-3 py-2.5 font-mono bg-[#101013] border border-white/[0.1] rounded-xl text-[#F4F0EB] placeholder-[#6B6870] focus:outline-none focus:border-[#C51F3A]"
                 />
               </div>
 
@@ -1535,15 +1530,15 @@ export const AssistantChatView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowAddMcpModal(false)}
-                  className="flex-1 py-2.5 rounded-xl border border-[#c6c6cb] text-xs font-serif font-bold text-[#5e5f63] hover:bg-[#efeeeb] transition"
+                  className="flex-1 py-2.5 rounded-xl border border-white/[0.1] text-xs font-sans font-semibold text-[#96939A] hover:text-[#F4F0EB] hover:bg-[#1B1B20] transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-[#c84b1a] hover:bg-[#a3370b] text-white text-xs font-serif font-bold transition shadow-md shadow-[#c84b1a]/25"
+                  className="flex-1 py-2.5 rounded-xl bg-[#C51F3A] hover:bg-[#D62845] text-[#F4F0EB] text-xs font-sans font-semibold transition"
                 >
-                  Connect & Discover
+                  Connect &amp; Discover
                 </button>
               </div>
             </form>

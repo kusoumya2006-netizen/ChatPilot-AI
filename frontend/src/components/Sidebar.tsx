@@ -1,50 +1,102 @@
 import React from 'react';
 import { SecretIndicator } from './SecretIndicator';
-import { 
-  LayoutDashboard, 
-  Bot, 
-  Inbox, 
-  Users, 
-  Sliders, 
-  Clock, 
+import { BrandMark } from './ui/BrandMark';
+import {
+  Bot,
+  CheckSquare,
+  Clock,
+  Compass,
   Database,
-  Settings, 
-  UploadCloud,
-  X,
+  Inbox,
+  LayoutDashboard,
+  LogOut,
   Radio,
-  Sparkles,
-  LogOut
+  Settings,
+  Sliders,
+  UploadCloud,
+  Users,
+  X,
 } from 'lucide-react';
 
 interface SidebarProps {
   currentTab: string;
   onSelectTab: (tab: string) => void;
   pendingCount: number;
+  urgentActionsCount?: number;
+  openActionsCount?: number;
+  user?: { name?: string; email?: string } | null;
   onOpenImporter: () => void;
   isOpenMobile?: boolean;
   onCloseMobile?: () => void;
   onLogout?: () => void;
 }
 
+interface NavItem {
+  id: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  badge?: number;
+  badgeTone?: 'crimson' | 'neutral';
+  tag?: string;
+}
+
 export const Sidebar: React.FC<SidebarProps> = ({
   currentTab,
   onSelectTab,
   pendingCount,
+  urgentActionsCount = 0,
+  openActionsCount = 0,
+  user,
   onOpenImporter,
   isOpenMobile = false,
   onCloseMobile,
-  onLogout
+  onLogout,
 }) => {
-  const navItems = [
-    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
-    { id: 'assistant', label: 'Ask ChatPilot', icon: Bot, isNew: true },
-    { id: 'reply-inbox', label: 'Reply Inbox', icon: Inbox, badge: pendingCount > 0 ? pendingCount : undefined },
-    { id: 'chats', label: 'Contacts & Ledger', icon: Users },
-    { id: 'groups', label: 'WhatsApp Groups', icon: Radio },
-    { id: 'ai-providers', label: 'AI Providers', icon: Sliders },
-    { id: 'activity', label: 'Activity Logs', icon: Clock },
-    { id: 'dataset-audit', label: 'Dataset Audit', icon: Database },
-    { id: 'settings', label: 'Settings', icon: Settings },
+  const sections: Array<{ title: string; items: NavItem[] }> = [
+    {
+      title: 'Workspace',
+      items: [
+        { id: 'overview', label: 'Dashboard', icon: LayoutDashboard },
+        { id: 'assistant', label: 'Ask ChatPilot', icon: Bot, tag: 'AI' },
+        {
+          id: 'reply-inbox',
+          label: 'Reply Inbox',
+          icon: Inbox,
+          badge: pendingCount > 0 ? pendingCount : undefined,
+          badgeTone: 'crimson',
+        },
+        {
+          id: 'action-tracker',
+          label: 'Actions',
+          icon: CheckSquare,
+          badge: openActionsCount > 0 ? openActionsCount : undefined,
+          badgeTone: 'neutral',
+        },
+        {
+          id: 'commitment-radar',
+          label: 'Commitment Radar',
+          icon: Compass,
+          badge: urgentActionsCount > 0 ? urgentActionsCount : undefined,
+          badgeTone: 'crimson',
+        },
+      ],
+    },
+    {
+      title: 'Channels & Ledger',
+      items: [
+        { id: 'chats', label: 'Contacts & Ledger', icon: Users },
+        { id: 'groups', label: 'WhatsApp Groups', icon: Radio },
+      ],
+    },
+    {
+      title: 'System & Audit',
+      items: [
+        { id: 'ai-providers', label: 'AI Providers', icon: Sliders },
+        { id: 'activity', label: 'Activity Logs', icon: Clock },
+        { id: 'dataset-audit', label: 'Dataset Audit', icon: Database },
+        { id: 'settings', label: 'Settings', icon: Settings },
+      ],
+    },
   ];
 
   const handleNavClick = (id: string) => {
@@ -55,6 +107,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   };
 
   const storedUser = (() => {
+    if (user) return user;
     try {
       const u = localStorage.getItem('chatpilot_user');
       return u ? JSON.parse(u) : null;
@@ -63,111 +116,156 @@ export const Sidebar: React.FC<SidebarProps> = ({
     }
   })();
 
-  const displayName = storedUser?.name || storedUser?.email?.split('@')[0] || 'Thoufikur Rahman';
-  const initials = displayName.substring(0, 2).toUpperCase();
+  const displayName =
+    storedUser?.name || storedUser?.email?.split('@')[0] || 'Operator';
+  const initials =
+    displayName
+      .split(/\s+/)
+      .map((p: string) => p[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase() || 'CP';
 
   const sidebarBody = (
-    <div className="flex flex-col justify-between h-full bg-[#fbf9f6] border-r border-[#c6c6cb]/60 select-none text-[#1b1c1a] font-sans">
+    <div className="flex flex-col justify-between h-full w-full bg-[#101013] border-r border-white/[0.07] text-[#F4F0EB] font-sans">
       <div className="flex flex-col flex-1 min-h-0">
-        {/* Clean Modern Header */}
-        <div className="p-4 border-b border-[#c6c6cb]/50 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-[#1b1c1a] text-white flex items-center justify-center shadow-xs">
-              <Bot className="w-5 h-5 text-[#ffb59d]" />
-            </div>
+        {/* Brand Header */}
+        <div className="px-4 h-14 border-b border-white/[0.07] flex items-center justify-between shrink-0">
+          <button
+            type="button"
+            onClick={() => handleNavClick('overview')}
+            className="flex items-center gap-2.5 text-left group"
+          >
+            <BrandMark size="md" />
             <div>
-              <h1 className="font-serif text-lg font-bold tracking-tight text-[#1b1c1a] leading-none">
-                ChatPilot
-              </h1>
-              <span className="font-mono text-[10px] text-[#76777c] font-medium">
-                Personal AI Companion
-              </span>
+              <div className="font-sans text-[15px] font-bold tracking-tight text-[#F4F0EB] leading-none">
+                ChatPilot AI
+              </div>
+              <div className="font-mono text-[9px] text-[#96939A] uppercase tracking-[0.14em] mt-1">
+                Action Workspace
+              </div>
             </div>
-          </div>
+          </button>
 
           {onCloseMobile && (
             <button
+              type="button"
               onClick={onCloseMobile}
-              className="md:hidden p-1.5 rounded-lg text-[#46464b] hover:bg-black/5 active:scale-95 transition"
-              title="Close Navigation"
+              className="md:hidden p-1.5 rounded-lg text-[#96939A] hover:text-[#F4F0EB] hover:bg-white/[0.06] transition"
+              aria-label="Close Navigation"
             >
               <X className="w-4 h-4" />
             </button>
           )}
         </div>
 
-        {/* Clean Minimal Navigation Tabs */}
-        <nav className="flex-1 overflow-y-auto px-3 py-3 space-y-1">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            const isActive = currentTab === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => handleNavClick(item.id)}
-                className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition-all duration-150 text-xs active:scale-[0.98] ${
-                  isActive
-                    ? 'bg-[#1b1c1a] text-white font-bold shadow-xs'
-                    : 'text-[#46464b] hover:bg-[#efeeeb] hover:text-[#1b1c1a] font-medium'
-                }`}
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-[#76777c]'}`} />
-                  <span className="truncate">{item.label}</span>
-                </div>
-                <div className="flex items-center gap-1.5 shrink-0 ml-2">
-                  {item.badge !== undefined && (
-                    <span className="px-2 py-0.5 bg-[#ac3400] text-white font-mono text-[9px] font-bold rounded-full shadow-2xs">
-                      {item.badge}
-                    </span>
-                  )}
-                  {item.isNew && (
-                    <span className="px-1.5 py-0.2 bg-[#ffdbd0] text-[#ac3400] font-mono text-[9px] font-bold rounded-md">
-                      AI
-                    </span>
-                  )}
-                </div>
-              </button>
-            );
-          })}
+        {/* Grouped Navigation */}
+        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Main Navigation">
+          {sections.map((section) => (
+            <div key={section.title} className="space-y-1">
+              <div className="px-3 pb-1 font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#6B6870]">
+                {section.title}
+              </div>
+              <div className="space-y-0.5">
+                {section.items.map((item) => {
+                  const Icon = item.icon;
+                  const isActive = currentTab === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => handleNavClick(item.id)}
+                      aria-current={isActive ? 'page' : undefined}
+                      className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-[13px] transition-all duration-150 border ${
+                        isActive
+                          ? 'bg-gradient-to-r from-[#8E162B] to-[#56111D] text-[#F4F0EB] border-[#C51F3A]/40 font-semibold shadow-[0_2px_12px_rgba(197,31,58,0.22)]'
+                          : 'border-transparent text-[#96939A] hover:bg-[#151518] hover:text-[#F4F0EB] font-medium'
+                      }`}
+                    >
+                      <span className="flex items-center gap-2.5 min-w-0">
+                        <Icon
+                          className={`w-4 h-4 shrink-0 transition-colors ${
+                            isActive ? 'text-[#F4F0EB]' : 'text-[#6B6870]'
+                          }`}
+                        />
+                        <span className="truncate">{item.label}</span>
+                      </span>
+
+                      <span className="flex items-center gap-1.5 shrink-0 ml-2">
+                        {item.badge !== undefined && (
+                          <span
+                            className={`px-1.5 py-0.5 font-mono text-[10px] font-semibold rounded-full leading-none ${
+                              isActive
+                                ? 'bg-black/30 text-[#F4F0EB] border border-white/15'
+                                : item.badgeTone === 'crimson'
+                                ? 'bg-[#2C1319] text-[#F28B9B] border border-[#611E2A]'
+                                : 'bg-[#1B1B20] text-[#96939A] border border-white/[0.08]'
+                            }`}
+                          >
+                            {item.badge}
+                          </span>
+                        )}
+                        {item.tag && (
+                          <span
+                            className={`px-1.5 py-0.5 font-mono text-[9px] font-bold rounded leading-none ${
+                              isActive
+                                ? 'bg-white/15 text-[#F4F0EB]'
+                                : 'bg-[#2C1319] text-[#F28B9B] border border-[#611E2A]'
+                            }`}
+                          >
+                            {item.tag}
+                          </span>
+                        )}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </nav>
 
-        {/* Action: Import Corpus */}
-        <div className="p-3 border-t border-[#c6c6cb]/40">
+        {/* Secondary Action: Import Corpus */}
+        <div className="p-3 border-t border-white/[0.07]">
           <button
+            type="button"
             onClick={() => {
               onOpenImporter();
               if (onCloseMobile) onCloseMobile();
             }}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-mono font-bold rounded-xl bg-white hover:bg-[#efeeeb] text-[#1b1c1a] border border-[#c6c6cb] shadow-2xs active:scale-98 transition"
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 text-xs font-medium rounded-xl bg-[#151518] hover:bg-[#1B1B20] text-[#F4F0EB] border border-white/[0.09] hover:border-white/[0.16] transition"
           >
-            <UploadCloud className="w-3.5 h-3.5 text-[#76777c]" />
-            Import Corpus (.TXT)
+            <UploadCloud className="w-3.5 h-3.5 text-[#96939A]" />
+            <span>Import Corpus (.TXT)</span>
           </button>
         </div>
       </div>
 
-      {/* Modern Profile Bar with Quick Sign Out */}
-      <div className="p-3 border-t border-[#c6c6cb]/50 bg-[#f5f3f0] flex items-center justify-between">
+      {/* Profile Footer with Sign Out */}
+      <div className="p-3 border-t border-white/[0.07] bg-[#0B0B0D]/80 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-full bg-[#1b1c1a] text-white flex items-center justify-center font-serif text-xs font-bold shadow-2xs shrink-0">
+          <div className="w-8 h-8 rounded-full bg-[#1B1B20] border border-white/[0.1] text-[#F4F0EB] flex items-center justify-center font-mono text-[11px] font-bold shrink-0">
             {initials}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-bold text-[#1b1c1a] truncate leading-tight">{displayName}</p>
+            <p className="text-xs font-semibold text-[#F4F0EB] truncate leading-tight">
+              {displayName}
+            </p>
             <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#ac3400] animate-pulse"></span>
-              <span className="font-mono text-[9px] text-[#76777c] font-bold">Online</span>
-              <SecretIndicator compact={true} className="ml-1" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#6E9A74]" />
+              <span className="font-mono text-[10px] text-[#96939A]">Online</span>
+              <SecretIndicator compact={true} className="ml-0.5" />
             </div>
           </div>
         </div>
 
         {onLogout && (
           <button
+            type="button"
             onClick={onLogout}
             title="Sign Out"
-            className="p-1.5 rounded-lg text-[#76777c] hover:text-[#ba1a1a] hover:bg-black/5 active:scale-95 transition"
+            aria-label="Sign Out"
+            className="p-1.5 rounded-lg text-[#96939A] hover:text-[#F28B9B] hover:bg-[#2C1319] transition"
           >
             <LogOut className="w-4 h-4" />
           </button>
@@ -179,18 +277,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
   return (
     <>
       {/* Desktop Persistent Sidebar */}
-      <aside className="hidden md:flex w-[240px] h-screen shrink-0 sticky top-0">
+      <aside className="hidden md:flex w-[248px] h-screen shrink-0 sticky top-0">
         {sidebarBody}
       </aside>
 
       {/* Mobile Slide-out Drawer */}
       {isOpenMobile && (
         <div className="fixed inset-0 z-50 md:hidden flex">
-          <div 
-            className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity"
+          <div
+            className="fixed inset-0 bg-black/75 backdrop-blur-[2px] transition-opacity"
             onClick={onCloseMobile}
           />
-          <div className="relative w-[280px] max-w-[85vw] h-full shadow-2xl z-10 animate-in slide-in-from-left duration-200">
+          <div className="relative w-[280px] max-w-[85vw] h-full shadow-2xl z-10">
             {sidebarBody}
           </div>
         </div>

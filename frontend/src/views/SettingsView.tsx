@@ -245,497 +245,526 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onLogout }) => {
   };
 
   return (
-    <div className="flex flex-col w-full min-h-screen bg-[#fbf9f6] text-[#1b1c1a] p-4 md:p-8 space-y-6">
-      {/* Masthead Header */}
-      <div className="pb-4 border-b border-[#c6c6cb]/60 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 font-mono text-[10px] text-[#ac3400] uppercase font-bold tracking-widest mb-1">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#ac3400]"></span>
-            <span>SYSTEM // ACCOUNT & ACTIVE DEVICE POLICIES</span>
+    <div className="min-h-full w-full bg-[#0B0B0D] text-[#F4F0EB] p-4 sm:p-6 lg:p-8">
+      <div className="max-w-[1360px] mx-auto space-y-6">
+        {/* Masthead Header */}
+        <header className="pb-5 border-b border-white/[0.08] flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#96939A]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#C51F3A]" />
+              <span>System // Account &amp; Active Device Policies</span>
+            </div>
+            <h1 className="font-serif text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#F4F0EB] leading-[1.12]">
+              Settings &amp; Operator Profile
+            </h1>
+            <p className="font-sans text-sm text-[#96939A] max-w-2xl leading-relaxed">
+              Manage single-device subscription access, global auto-reply gates, active AI routing, and dispatch delay.
+            </p>
           </div>
-          <h1 className="font-serif text-2xl md:text-3xl font-bold tracking-tight text-[#1b1c1a]">
-            Settings & Operator Profile
-          </h1>
-          <p className="font-serif text-xs md:text-sm text-[#46464b] mt-1">
-            Manage single-device subscription access, global auto-reply pauses, and 2s dispatch delay.
-          </p>
-        </div>
 
-        {/* Tab Pills */}
-        <div className="inline-flex p-1 bg-[#efeeeb] border border-[#c6c6cb]/60 rounded-full font-mono text-xs font-bold shadow-2xs">
-          {(['general', 'account', 'companion'] as const).map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setActiveTab(tab)}
-              className={`px-3.5 py-1.5 rounded-full uppercase transition-all duration-200 ${
-                activeTab === tab
-                  ? 'bg-[#1b1c1a] text-white shadow-2xs'
-                  : 'text-[#46464b] hover:text-[#1b1c1a]'
-              }`}
-            >
-              {tab}
-            </button>
-          ))}
-        </div>
-      </div>
+          <div className="flex items-center gap-3 self-start sm:self-auto">
+            {saved && (
+              <span className="font-mono text-[10px] font-semibold uppercase px-2.5 py-1 rounded-lg bg-[#1D261D] text-[#9BC49E] border border-[#334434]">
+                Saved
+              </span>
+            )}
+            <div className="inline-flex p-1 bg-[#101013] border border-white/[0.08] rounded-xl font-mono text-[11px] font-semibold">
+              {(['general', 'account', 'companion'] as const).map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setActiveTab(tab)}
+                  className={`px-3.5 py-1.5 rounded-lg uppercase tracking-wider transition-colors ${
+                    activeTab === tab
+                      ? 'bg-[#C51F3A] text-[#F4F0EB] shadow-[0_1px_10px_rgba(197,31,58,0.28)]'
+                      : 'text-[#96939A] hover:text-[#F4F0EB] hover:bg-[#1B1B20]'
+                  }`}
+                >
+                  {tab}
+                </button>
+              ))}
+            </div>
+          </div>
+        </header>
 
-      {/* Main Settings Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Column */}
-        <div className="lg:col-span-6 space-y-5">
-          {/* General Tab: Reply Behavior & Delay */}
-          {activeTab === 'general' && (
-            <>
-              {/* Master Dispatch Switch */}
-              <div className="bg-[#efeeeb] border border-[#c6c6cb]/60 rounded-2xl p-5 shadow-2xs space-y-3">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-serif font-bold text-base text-[#1b1c1a]">Master Auto-Reply Gate</h3>
-                    <p className="font-serif text-xs text-[#46464b]">Failsafe gate for all devices (Android and Windows)</p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={handleToggleAutoReply}
-                    className={`relative inline-flex h-7 w-14 items-center rounded-full transition-colors cursor-pointer shadow-inner ${
-                      autoReply ? 'bg-[#ac3400]' : 'bg-[#181b24]'
-                    }`}
-                  >
-                    <span
-                      className={`inline-block h-5 w-5 transform rounded-full bg-white transition-transform ${
-                        autoReply ? 'translate-x-8' : 'translate-x-1'
-                      }`}
-                    />
-                  </button>
-                </div>
-
-                <div className="p-3 bg-white rounded-xl border border-[#c6c6cb] font-mono text-xs">
-                  <span className="text-[#76777c] block text-[10px] font-bold uppercase">STATUS DIRECTIVE:</span>
-                  <p className="text-[#1b1c1a] font-bold mt-0.5">
-                    {autoReply 
-                      ? "ARMED // ACTIVE: Evaluates authorized selected contacts. Rejects unselected contacts."
-                      : "AUTO-REPLY PAUSED: Your contact preferences are saved, but automatic WhatsApp replies are currently paused. Enable Global Auto-Reply when you are ready."}
-                  </p>
-                </div>
-              </div>
-
-              {/* Reply Delay Card (Default: 2 seconds) */}
-              <div className="bg-white border border-[#c6c6cb]/60 rounded-2xl p-5 shadow-2xs space-y-3">
-                <div className="flex items-center justify-between pb-2 border-b border-[#c6c6cb]/40">
-                  <div>
-                    <h3 className="font-serif font-bold text-base text-[#1b1c1a]">Authoritative Reply Delay</h3>
-                    <p className="font-serif text-xs text-[#46464b]">Holding duration after safety clearance prior to transmission</p>
-                  </div>
-                  <span className="font-mono text-xs font-bold px-3 py-1 rounded-full bg-[#efeeeb] text-[#1b1c1a] border border-[#c6c6cb]">
-                    {replyDelay}s DELAY
-                  </span>
-                </div>
-
-                <div className="pt-2 flex items-center gap-3">
-                  {[1, 2, 3, 5].map((sec) => (
+        {/* Main Settings Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          {/* Left Column */}
+          <div className="lg:col-span-6 space-y-5">
+            {/* General Tab: Reply Behavior & Delay */}
+            {activeTab === 'general' && (
+              <>
+                {/* Master Dispatch Switch */}
+                <div className="bg-[#151518] border border-white/[0.08] rounded-2xl p-5 space-y-4">
+                  <div className="flex items-center justify-between gap-4">
+                    <div>
+                      <h3 className="font-serif font-semibold text-base text-[#F4F0EB]">Master Auto-Reply Gate</h3>
+                      <p className="font-sans text-xs text-[#96939A] mt-0.5">Failsafe gate across Android and Desktop sessions</p>
+                    </div>
                     <button
-                      key={sec}
                       type="button"
-                      onClick={() => handleSaveDelay(sec)}
-                      className={`flex-1 py-2 rounded-xl font-mono text-xs font-bold uppercase border transition active:scale-95 ${
-                        replyDelay === sec
-                          ? 'bg-[#1b1c1a] text-white border-[#1b1c1a] shadow-xs'
-                          : 'bg-[#f5f3f0] text-[#46464b] border-[#c6c6cb] hover:bg-[#eae8e5]'
+                      onClick={handleToggleAutoReply}
+                      aria-label="Toggle Master Auto-Reply Gate"
+                      className={`relative inline-flex h-7 w-13 shrink-0 items-center rounded-full transition-colors cursor-pointer ${
+                        autoReply ? 'bg-[#C51F3A]' : 'bg-[#2A2A32]'
                       }`}
                     >
-                      {sec} SEC{sec === 2 ? ' (DEFAULT)' : ''}
+                      <span
+                        className={`inline-block h-5 w-5 transform rounded-full bg-[#F4F0EB] transition-transform ${
+                          autoReply ? 'translate-x-7' : 'translate-x-1'
+                        }`}
+                      />
                     </button>
-                  ))}
-                </div>
-                <p className="font-mono text-[10px] text-[#76777c]">
-                  Synchronized automatically between Windows Desktop and Android companion.
-                </p>
-              </div>
-
-              {/* Cap Removal & Safety Status */}
-              <div className="bg-white border border-[#c6c6cb]/60 rounded-2xl p-5 shadow-2xs space-y-2.5 font-mono text-xs">
-                <div className="flex justify-between py-1 border-b border-[#c6c6cb]/20 font-bold">
-                  <span className="text-[#76777c]">APPLICATION DAILY CAP:</span>
-                  <span className="text-[#ac3400]">REMOVED (UNLIMITED AUTHORIZED)</span>
-                </div>
-                <div className="flex justify-between py-1 border-b border-[#c6c6cb]/20 font-bold">
-                  <span className="text-[#76777c]">ACCOUNT SAFETY STATUS:</span>
-                  <span className="text-[#1b1c1a] uppercase">{accountSafetyStatus}</span>
-                </div>
-                <div className="flex justify-between py-1 font-bold">
-                  <span className="text-[#76777c]">DUPLICATE REJECTION:</span>
-                  <span className="text-[#1b1c1a]">90s HASH-LOCK ACTIVE</span>
-                </div>
-              </div>
-
-              {/* AI Model Selection & Token Failover Card */}
-              <div className="bg-white border border-[#c6c6cb]/60 rounded-2xl p-5 shadow-2xs space-y-4">
-                <div className="flex items-center justify-between pb-3 border-b border-[#c6c6cb]/40">
-                  <div>
-                    <h3 className="font-serif font-bold text-base text-[#1b1c1a]">Global Active AI Model</h3>
-                    <p className="font-serif text-xs text-[#46464b]">Controls both conversational assistant chat and WhatsApp auto-replies</p>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full bg-[#dcfce7] text-[#166534] font-mono text-[10px] font-bold uppercase tracking-wider">
-                    AUTO FAILOVER ON
-                  </span>
+
+                  <div className="p-3.5 bg-[#101013] rounded-xl border border-white/[0.06] font-mono text-xs">
+                    <span className="text-[#6B6870] block text-[10px] font-semibold uppercase tracking-wider mb-1">
+                      Status Directive
+                    </span>
+                    <p className={`leading-relaxed font-medium ${autoReply ? 'text-[#9BC49E]' : 'text-[#DFAC5C]'}`}>
+                      {autoReply
+                        ? 'ARMED // ACTIVE: Evaluates authorized selected contacts. Rejects unselected contacts.'
+                        : 'AUTO-REPLY PAUSED: Contact preferences are saved, but automatic WhatsApp replies are currently paused.'}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="space-y-2.5">
-                  {AI_MODEL_OPTIONS.map((opt) => {
-                    const isSelected = activeModel.provider_name === opt.provider && activeModel.model_name === opt.model;
-                    return (
-                      <div
-                        key={opt.model}
-                        onClick={() => handleSelectActiveModel(opt.provider, opt.model)}
-                        className={`p-3.5 rounded-xl border transition cursor-pointer flex items-start justify-between ${
-                          isSelected
-                            ? 'bg-[#fbf9f6] border-[#ac3400] ring-1 ring-[#ac3400]'
-                            : 'bg-white border-[#c6c6cb]/60 hover:border-[#1b1c1a]'
+                {/* Reply Delay Card */}
+                <div className="bg-[#151518] border border-white/[0.08] rounded-2xl p-5 space-y-4">
+                  <div className="flex items-center justify-between pb-3 border-b border-white/[0.06] gap-3">
+                    <div>
+                      <h3 className="font-serif font-semibold text-base text-[#F4F0EB]">Authoritative Reply Delay</h3>
+                      <p className="font-sans text-xs text-[#96939A] mt-0.5">Holding duration after safety clearance before transmission</p>
+                    </div>
+                    <span className="font-mono text-[11px] font-semibold px-2.5 py-1 rounded-lg bg-[#101013] text-[#F4F0EB] border border-white/[0.08] shrink-0">
+                      {replyDelay}s DELAY
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                    {[1, 2, 3, 5].map((sec) => (
+                      <button
+                        key={sec}
+                        type="button"
+                        onClick={() => handleSaveDelay(sec)}
+                        className={`py-2.5 px-2 rounded-xl font-mono text-[11px] font-semibold uppercase border transition ${
+                          replyDelay === sec
+                            ? 'bg-[#C51F3A] text-[#F4F0EB] border-[#C51F3A] shadow-[0_1px_10px_rgba(197,31,58,0.28)]'
+                            : 'bg-[#101013] text-[#96939A] border-white/[0.08] hover:text-[#F4F0EB] hover:bg-[#1B1B20]'
                         }`}
                       >
-                        <div className="space-y-1">
-                          <div className="flex items-center gap-2">
-                            <span className="font-serif font-bold text-sm text-[#1b1c1a]">{opt.label}</span>
-                            <span className="px-2 py-0.5 rounded-full bg-[#efeeeb] text-[#46464b] font-mono text-[9px] font-bold">
-                              {opt.badge}
-                            </span>
-                          </div>
-                          <p className="font-serif text-xs text-[#76777c]">{opt.desc}</p>
-                        </div>
-                        <div className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 mt-0.5 ${
-                          isSelected ? 'border-[#ac3400] bg-[#ac3400]' : 'border-[#c6c6cb]'
-                        }`}>
-                          {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                <div className="p-3 bg-[#f5f3f0] rounded-xl font-mono text-[11px] text-[#46464b] space-y-1">
-                  <div className="flex items-center gap-1.5 font-bold text-[#1b1c1a]">
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#0284c7]" />
-                    <span>AUTOMATIC TOKEN & RATE LIMIT FAILOVER:</span>
+                        {sec}s{sec === 2 ? ' (Default)' : ''}
+                      </button>
+                    ))}
                   </div>
-                  <p>
-                    If your chosen model reaches its token limit or encounters a rate limit (HTTP 429), ChatPilot will automatically switch to the next healthy provider without dropping messages.
+                  <p className="font-mono text-[10px] text-[#6B6870]">
+                    Synchronized automatically between desktop workspace and Android companion.
                   </p>
                 </div>
-              </div>
 
-              {/* Notification Listener Auto-Heal & Reset Card */}
-              <div className="bg-[#fff9f7] border border-[#ffb59d] rounded-2xl p-5 shadow-2xs space-y-3">
-                <div className="flex items-center justify-between pb-2 border-b border-[#ffb59d]/40">
-                  <div className="flex items-center gap-2">
-                    <Smartphone className="w-4 h-4 text-[#ac3400]" />
-                    <h3 className="font-serif font-bold text-base text-[#1b1c1a]">Notification Engine Health</h3>
+                {/* Cap Removal & Safety Status */}
+                <div className="bg-[#151518] border border-white/[0.08] rounded-2xl p-5 space-y-3 font-mono text-xs">
+                  <div className="flex justify-between items-center py-1.5 border-b border-white/[0.06]">
+                    <span className="text-[#96939A]">APPLICATION DAILY CAP</span>
+                    <span className="text-[#9BC49E] font-semibold">UNLIMITED AUTHORIZED</span>
                   </div>
-                  {resetSuccess ? (
-                    <span className="px-2.5 py-1 rounded-full bg-[#dcfce7] text-[#166534] font-mono text-[10px] font-bold animate-pulse">
-                      RECONNECTED & BOUND
-                    </span>
-                  ) : (
-                    <span className="px-2.5 py-1 rounded-full bg-[#efeeeb] text-[#46464b] font-mono text-[10px] font-bold">
-                      HYPEROS AUTO-HEAL
-                    </span>
-                  )}
-                </div>
-
-                <p className="font-serif text-xs text-[#46464b]">
-                  If Android battery management puts the background notification reader to sleep, tap below to instantly force-cycle and rebind the service. You never have to manually toggle permissions in Android settings again.
-                </p>
-
-                <button
-                  type="button"
-                  onClick={handleResetNotificationEngine}
-                  disabled={resettingListener}
-                  className="w-full py-2.5 bg-[#ac3400] hover:bg-[#8f2b00] text-white rounded-xl font-mono text-xs font-bold uppercase transition flex items-center justify-center gap-2 active:scale-98 shadow-sm cursor-pointer"
-                >
-                  <RefreshCw className={`w-3.5 h-3.5 ${resettingListener ? 'animate-spin' : ''}`} />
-                  <span>{resettingListener ? 'Rebinding Service...' : 'Auto-Heal & Reset Notification Engine'}</span>
-                </button>
-              </div>
-            </>
-          )}
-
-          {/* Account Tab */}
-          {activeTab === 'account' && (
-            <>
-              <div className="bg-white border border-[#c6c6cb]/60 rounded-2xl p-5 shadow-2xs space-y-3">
-                <div className="flex items-center gap-3 pb-3 border-b border-[#c6c6cb]/40">
-                  <div className="w-10 h-10 rounded-2xl bg-[#1b1c1a] text-white flex items-center justify-center font-serif text-base font-bold shadow-2xs">
-                    TR
+                  <div className="flex justify-between items-center py-1.5 border-b border-white/[0.06]">
+                    <span className="text-[#96939A]">ACCOUNT SAFETY STATUS</span>
+                    <span className="text-[#F4F0EB] font-semibold uppercase">{accountSafetyStatus}</span>
                   </div>
-                  <div>
-                    <h2 className="font-serif font-bold text-base text-[#1b1c1a]">{storedUser.name || 'Thoufikur Rahman'}</h2>
-                    <span className="font-mono text-xs text-[#76777c]">{storedUser.email}</span>
+                  <div className="flex justify-between items-center py-1.5">
+                    <span className="text-[#96939A]">DUPLICATE REJECTION</span>
+                    <span className="text-[#F4F0EB] font-semibold">90s HASH-LOCK ACTIVE</span>
                   </div>
                 </div>
 
-                <div className="space-y-2 font-mono text-xs">
-                  <div className="flex justify-between py-1 border-b border-[#c6c6cb]/20">
-                    <span className="text-[#76777c]">STATUS:</span>
-                    <span className="font-bold text-[#1b1c1a]">VERIFIED OPERATOR</span>
-                  </div>
-                  <div className="flex justify-between py-1">
-                    <span className="text-[#76777c]">AUTH PROVIDER:</span>
-                    <span className="font-bold text-[#1b1c1a]">Supabase Auth</span>
-                  </div>
-                </div>
-
-                <button
-                  onClick={handleSignOut}
-                  className="w-full mt-2 py-2.5 bg-[#efeeeb] hover:bg-[#ffdad6] hover:text-[#93000a] text-[#1b1c1a] rounded-xl font-mono text-xs font-bold uppercase transition flex items-center justify-center gap-2"
-                >
-                  <LogOut className="w-4 h-4" />
-                  <span>Sign Out of ChatPilot AI</span>
-                </button>
-              </div>
-
-              {/* Change Password Form */}
-              <form onSubmit={handleChangePassword} className="bg-white border border-[#c6c6cb]/60 rounded-2xl p-5 shadow-2xs space-y-3">
-                <h3 className="font-serif font-bold text-base text-[#1b1c1a] flex items-center gap-2">
-                  <Key className="w-4 h-4 text-[#ac3400]" />
-                  Change Password
-                </h3>
-
-                {pwMsg && (
-                  <div className={`p-2.5 rounded-xl font-mono text-xs font-bold ${
-                    pwMsg.error ? 'bg-[#ffdad6] text-[#93000a]' : 'bg-[#DCFCE7] text-[#15803D]'
-                  }`}>
-                    {pwMsg.text}
-                  </div>
-                )}
-
-                <div>
-                  <label className="font-mono text-[10px] font-bold uppercase text-[#46464b] block mb-1">
-                    Current Password
-                  </label>
-                  <input
-                    type="password"
-                    required
-                    value={currentPassword}
-                    onChange={(e) => setCurrentPassword(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#fbf9f6] border border-[#c6c6cb] rounded-xl font-mono text-xs focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="font-mono text-[10px] font-bold uppercase text-[#46464b] block mb-1">
-                    New Password
-                  </label>
-                  <input
-                    type="password"
-                    required
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#fbf9f6] border border-[#c6c6cb] rounded-xl font-mono text-xs focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="font-mono text-[10px] font-bold uppercase text-[#46464b] block mb-1">
-                    Confirm New Password
-                  </label>
-                  <input
-                    type="password"
-                    required
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full px-3 py-2 bg-[#fbf9f6] border border-[#c6c6cb] rounded-xl font-mono text-xs focus:outline-none"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={pwLoading}
-                  className="w-full py-2.5 bg-[#1b1c1a] text-white rounded-xl font-mono text-xs font-bold uppercase active:scale-98 transition"
-                >
-                  {pwLoading ? 'Updating Password...' : 'Update Password'}
-                </button>
-              </form>
-            </>
-          )}
-
-          {/* Companion Tab */}
-          {activeTab === 'companion' && (
-            <div className="space-y-4">
-              <div className="bg-white border border-[#c6c6cb]/60 rounded-2xl p-5 shadow-2xs space-y-3">
-                <div className="flex items-center justify-between pb-3 border-b border-[#c6c6cb]/40">
-                  <div className="flex items-center gap-2.5">
-                    <Smartphone className="w-4 h-4 text-[#ac3400]" />
-                    <h2 className="font-serif font-bold text-base text-[#1b1c1a]">Android Notification Diagnostics</h2>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={refreshAndroidDiag}
-                    className="px-2.5 py-1 rounded-full bg-[#f5f3f0] hover:bg-[#efeeeb] border border-[#c6c6cb] font-mono text-[10px] font-bold flex items-center gap-1"
-                  >
-                    <RefreshCw className="w-3 h-3" />
-                    <span>Refresh</span>
-                  </button>
-                </div>
-
-                <div className="space-y-2 font-mono text-xs">
-                  <div className="flex justify-between py-1 border-b border-[#c6c6cb]/20">
-                    <span className="text-[#76777c]">NOTIFICATION ACCESS:</span>
-                    <span className={`font-bold ${androidDiag?.notification_access_enabled ? 'text-emerald-700' : 'text-rose-700'}`}>
-                      {androidDiag ? (androidDiag.notification_access_enabled ? 'ON' : 'OFF') : 'N/A (Web)'}
+                {/* AI Model Selection & Token Failover Card */}
+                <div className="bg-[#151518] border border-white/[0.08] rounded-2xl p-5 space-y-4">
+                  <div className="flex items-center justify-between pb-3 border-b border-white/[0.06] gap-2">
+                    <div>
+                      <h3 className="font-serif font-semibold text-base text-[#F4F0EB]">Global Active AI Model</h3>
+                      <p className="font-sans text-xs text-[#96939A] mt-0.5">Controls both Ask ChatPilot chat and WhatsApp auto-replies</p>
+                    </div>
+                    <span className="px-2.5 py-1 rounded-md bg-[#1D261D] border border-[#334434] text-[#9BC49E] font-mono text-[10px] font-semibold uppercase tracking-wider shrink-0">
+                      Failover On
                     </span>
                   </div>
-                  <div className="flex justify-between py-1 border-b border-[#c6c6cb]/20">
-                    <span className="text-[#76777c]">APP NOTIFICATIONS:</span>
-                    <span className={`font-bold ${androidDiag?.post_notifications_enabled ? 'text-emerald-700' : 'text-rose-700'}`}>
-                      {androidDiag ? (androidDiag.post_notifications_enabled ? 'ON' : 'OFF') : 'N/A (Web)'}
-                    </span>
-                  </div>
-                  <div className="flex justify-between py-1 border-b border-[#c6c6cb]/20">
-                    <span className="text-[#76777c]">LISTENER SERVICE:</span>
-                    <span className={`font-bold ${androidDiag?.listener_connected ? 'text-emerald-700' : 'text-amber-700'}`}>
-                      {androidDiag ? (androidDiag.listener_connected ? 'CONNECTED' : 'DISCONNECTED') : 'N/A (Web)'}
-                    </span>
-                  </div>
-                  <div className="flex justify-between py-1 border-b border-[#c6c6cb]/20">
-                    <span className="text-[#76777c]">GLOBAL AUTO-REPLY:</span>
-                    <span className={`font-bold ${autoReply ? 'text-emerald-700' : 'text-amber-700'}`}>
-                      {autoReply ? 'ON' : 'OFF'}
-                    </span>
-                  </div>
-                  <div className="flex justify-between py-1 border-b border-[#c6c6cb]/20">
-                    <span className="text-[#76777c]">LAST WHATSAPP EVENT:</span>
-                    <span className="font-bold text-[#1b1c1a]">
-                      {androidDiag?.last_notification_time
-                        ? `${new Date(androidDiag.last_notification_time).toLocaleTimeString()} (${androidDiag.last_sender_masked || '-'})`
-                        : 'None yet'}
-                    </span>
-                  </div>
-                  <div className="flex justify-between py-1 border-b border-[#c6c6cb]/20">
-                    <span className="text-[#76777c]">LAST BACKEND / HTTP:</span>
-                    <span className="font-bold text-[#1b1c1a]">
-                      {androidDiag?.last_backend_status ? `${androidDiag.last_backend_status} (${androidDiag.last_http_code || '-'})` : '-'}
-                    </span>
-                  </div>
-                  <div className="flex justify-between py-1 border-b border-[#c6c6cb]/20">
-                    <span className="text-[#76777c]">LAST AI STATUS:</span>
-                    <span className="font-bold text-[#1b1c1a]">{androidDiag?.last_ai_status || '-'}</span>
-                  </div>
-                  <div className="flex justify-between py-1 border-b border-[#c6c6cb]/20">
-                    <span className="text-[#76777c]">LAST REPLY ACTION:</span>
-                    <span className="font-bold text-[#1b1c1a]">{androidDiag?.last_reply_action_status || '-'}</span>
-                  </div>
-                  <div className="flex justify-between py-1">
-                    <span className="text-[#76777c]">PENDING RETRY QUEUE:</span>
-                    <span className="font-bold text-[#1b1c1a]">{androidDiag?.pending_retry_count ?? 0}</span>
-                  </div>
-                </div>
 
-                <div className="pt-2 flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => (window as any).AndroidApp?.openNotificationAccessSettings?.()}
-                    className="flex-1 py-2 px-3 bg-[#1b1c1a] text-white rounded-xl font-mono text-[10px] font-bold uppercase active:scale-95 transition"
-                  >
-                    Open Notification Access
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => (window as any).AndroidApp?.openAppNotificationSettings?.()}
-                    className="flex-1 py-2 px-3 bg-[#f5f3f0] border border-[#c6c6cb] text-[#1b1c1a] rounded-xl font-mono text-[10px] font-bold uppercase active:scale-95 transition"
-                  >
-                    App Notification Settings
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => (window as any).AndroidApp?.openBatteryOptimizationSettings?.()}
-                    className="w-full py-2 px-3 bg-[#f5f3f0] border border-[#c6c6cb] text-[#1b1c1a] hover:bg-[#eae8e5] rounded-xl font-mono text-[10px] font-bold uppercase active:scale-95 transition"
-                  >
-                    Battery Saver: Set to "No restrictions"
-                  </button>
-                </div>
+                  <div className="space-y-2.5">
+                    {AI_MODEL_OPTIONS.map((opt) => {
+                      const isSelected = activeModel.provider_name === opt.provider && activeModel.model_name === opt.model;
+                      return (
+                        <button
+                          type="button"
+                          key={opt.model}
+                          onClick={() => handleSelectActiveModel(opt.provider, opt.model)}
+                          className={`w-full text-left p-3.5 rounded-xl border transition cursor-pointer flex items-start justify-between gap-3 ${
+                            isSelected
+                              ? 'bg-[#1B1B20] border-[#C51F3A]/60 shadow-[0_0_0_1px_rgba(197,31,58,0.2)]'
+                              : 'bg-[#101013] border-white/[0.08] hover:border-white/[0.16]'
+                          }`}
+                        >
+                          <div className="space-y-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <span className="font-serif font-semibold text-sm text-[#F4F0EB]">{opt.label}</span>
+                              <span className="px-2 py-0.5 rounded-md bg-[#151518] border border-white/[0.08] text-[#96939A] font-mono text-[9px] font-semibold">
+                                {opt.badge}
+                              </span>
+                            </div>
+                            <p className="font-sans text-xs text-[#96939A]">{opt.desc}</p>
+                          </div>
+                          <div
+                            className={`w-4 h-4 rounded-full border flex items-center justify-center shrink-0 mt-0.5 ${
+                              isSelected ? 'border-[#C51F3A] bg-[#C51F3A]' : 'border-white/[0.25]'
+                            }`}
+                          >
+                            {isSelected && <div className="w-1.5 h-1.5 rounded-full bg-[#F4F0EB]" />}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
 
-                <div className="pt-1">
-                  <button
-                    type="button"
-                    onClick={runSafePipelineTest}
-                    disabled={testingPipeline}
-                    className="w-full py-2 px-3 bg-[#ac3400] hover:bg-[#832600] text-white rounded-xl font-mono text-[10px] font-bold uppercase active:scale-95 transition"
-                  >
-                    {testingPipeline ? 'Testing Cloud Pipeline...' : 'Run Safe Pipeline Test (No WhatsApp Send)'}
-                  </button>
-                  {safeTestResult && (
-                    <p className="mt-2 p-2 rounded-lg bg-[#f5f3f0] border border-[#c6c6cb] font-mono text-[10px] text-[#1b1c1a]">
-                      {safeTestResult}
+                  <div className="p-3.5 bg-[#101013] border border-white/[0.06] rounded-xl font-sans text-xs text-[#96939A] space-y-1">
+                    <div className="flex items-center gap-1.5 font-mono text-[10px] font-semibold text-[#F4F0EB] uppercase">
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#6E9A74]" />
+                      <span>Automatic Token &amp; Rate Limit Failover</span>
+                    </div>
+                    <p className="leading-relaxed">
+                      If your chosen model hits token or rate limits (HTTP 429), ChatPilot automatically switches to the next healthy provider.
                     </p>
+                  </div>
+                </div>
+
+                {/* Notification Listener Auto-Heal & Reset Card */}
+                <div className="bg-[#151518] border border-white/[0.08] rounded-2xl p-5 space-y-3.5">
+                  <div className="flex items-center justify-between pb-2.5 border-b border-white/[0.06] gap-2">
+                    <div className="flex items-center gap-2">
+                      <Smartphone className="w-4 h-4 text-[#C51F3A]" />
+                      <h3 className="font-serif font-semibold text-base text-[#F4F0EB]">Notification Engine Health</h3>
+                    </div>
+                    {resetSuccess ? (
+                      <span className="px-2.5 py-0.5 rounded-md bg-[#1D261D] border border-[#334434] text-[#9BC49E] font-mono text-[10px] font-semibold">
+                        RECONNECTED
+                      </span>
+                    ) : (
+                      <span className="px-2.5 py-0.5 rounded-md bg-[#101013] border border-white/[0.08] text-[#96939A] font-mono text-[10px] font-semibold">
+                        HYPEROS AUTO-HEAL
+                      </span>
+                    )}
+                  </div>
+
+                  <p className="font-sans text-xs text-[#96939A] leading-relaxed">
+                    If Android battery management suspends the background notification reader, force-cycle and rebind the service below.
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={handleResetNotificationEngine}
+                    disabled={resettingListener}
+                    className="w-full py-2.5 px-4 bg-[#1B1B20] hover:bg-[#24242A] border border-white/[0.12] text-[#F4F0EB] rounded-xl font-sans text-xs font-semibold transition flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 text-[#C51F3A] ${resettingListener ? 'animate-spin' : ''}`} />
+                    <span>{resettingListener ? 'Rebinding Service...' : 'Auto-Heal & Reset Notification Engine'}</span>
+                  </button>
+                </div>
+              </>
+            )}
+
+            {/* Account Tab */}
+            {activeTab === 'account' && (
+              <>
+                <div className="bg-[#151518] border border-white/[0.08] rounded-2xl p-5 space-y-4">
+                  <div className="flex items-center gap-3.5 pb-4 border-b border-white/[0.06]">
+                    <div className="w-11 h-11 rounded-xl bg-[#C51F3A] text-[#F4F0EB] flex items-center justify-center font-serif text-base font-semibold">
+                      {(storedUser.name || storedUser.email || 'CP')
+                        .trim()
+                        .split(/\s+/)
+                        .map((part: string) => part[0])
+                        .join('')
+                        .slice(0, 2)
+                        .toUpperCase()}
+                    </div>
+                    <div className="min-w-0">
+                      <h2 className="font-serif font-semibold text-base text-[#F4F0EB] truncate">
+                        {storedUser.name || 'Workspace Operator'}
+                      </h2>
+                      <span className="font-mono text-xs text-[#96939A] truncate block">{storedUser.email}</span>
+                    </div>
+                  </div>
+
+                  <div className="space-y-2.5 font-mono text-xs">
+                    <div className="flex justify-between py-1.5 border-b border-white/[0.06]">
+                      <span className="text-[#96939A]">STATUS</span>
+                      <span className="font-semibold text-[#9BC49E]">VERIFIED OPERATOR</span>
+                    </div>
+                    <div className="flex justify-between py-1.5">
+                      <span className="text-[#96939A]">AUTH PROVIDER</span>
+                      <span className="font-semibold text-[#F4F0EB]">Supabase Auth</span>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="w-full py-2.5 bg-[#101013] hover:bg-[#C51F3A]/15 hover:text-[#F28B9C] hover:border-[#C51F3A]/35 border border-white/[0.1] text-[#F4F0EB] rounded-xl font-sans text-xs font-semibold transition flex items-center justify-center gap-2"
+                  >
+                    <LogOut className="w-4 h-4" />
+                    <span>Sign Out of ChatPilot AI</span>
+                  </button>
+                </div>
+
+                {/* Change Password Form */}
+                <form onSubmit={handleChangePassword} className="bg-[#151518] border border-white/[0.08] rounded-2xl p-5 space-y-4">
+                  <h3 className="font-serif font-semibold text-base text-[#F4F0EB] flex items-center gap-2">
+                    <Key className="w-4 h-4 text-[#C51F3A]" />
+                    <span>Change Password</span>
+                  </h3>
+
+                  {pwMsg && (
+                    <div
+                      className={`p-3 rounded-xl font-mono text-xs border ${
+                        pwMsg.error
+                          ? 'bg-[#C51F3A]/15 border-[#C51F3A]/35 text-[#F28B9C]'
+                          : 'bg-[#1D261D] border-[#334434] text-[#9BC49E]'
+                      }`}
+                    >
+                      {pwMsg.text}
+                    </div>
                   )}
+
+                  <div>
+                    <label className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#96939A] block mb-1.5">
+                      Current Password
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={currentPassword}
+                      onChange={(e) => setCurrentPassword(e.target.value)}
+                      className="w-full px-3.5 py-2.5 bg-[#101013] border border-white/[0.1] rounded-xl font-mono text-xs text-[#F4F0EB] focus:outline-none focus:border-[#C51F3A]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#96939A] block mb-1.5">
+                      New Password
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="w-full px-3.5 py-2.5 bg-[#101013] border border-white/[0.1] rounded-xl font-mono text-xs text-[#F4F0EB] focus:outline-none focus:border-[#C51F3A]"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#96939A] block mb-1.5">
+                      Confirm New Password
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      className="w-full px-3.5 py-2.5 bg-[#101013] border border-white/[0.1] rounded-xl font-mono text-xs text-[#F4F0EB] focus:outline-none focus:border-[#C51F3A]"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={pwLoading}
+                    className="w-full py-2.5 bg-[#C51F3A] hover:bg-[#D62845] text-[#F4F0EB] rounded-xl font-sans text-xs font-semibold transition disabled:opacity-50"
+                  >
+                    {pwLoading ? 'Updating Password...' : 'Update Password'}
+                  </button>
+                </form>
+              </>
+            )}
+
+            {/* Companion Tab */}
+            {activeTab === 'companion' && (
+              <div className="space-y-4">
+                <div className="bg-[#151518] border border-white/[0.08] rounded-2xl p-5 space-y-4">
+                  <div className="flex items-center justify-between pb-3 border-b border-white/[0.06]">
+                    <div className="flex items-center gap-2.5">
+                      <Smartphone className="w-4 h-4 text-[#C51F3A]" />
+                      <h2 className="font-serif font-semibold text-base text-[#F4F0EB]">Android Notification Diagnostics</h2>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={refreshAndroidDiag}
+                      className="px-3 py-1.5 rounded-lg bg-[#101013] hover:bg-[#1B1B20] border border-white/[0.1] font-mono text-[10px] font-semibold text-[#F4F0EB] flex items-center gap-1.5"
+                    >
+                      <RefreshCw className="w-3 h-3 text-[#96939A]" />
+                      <span>Refresh</span>
+                    </button>
+                  </div>
+
+                  <div className="space-y-2 font-mono text-xs">
+                    <div className="flex justify-between py-1.5 border-b border-white/[0.06]">
+                      <span className="text-[#96939A]">NOTIFICATION ACCESS</span>
+                      <span className={`font-semibold ${androidDiag?.notification_access_enabled ? 'text-[#9BC49E]' : 'text-[#F28B9C]'}`}>
+                        {androidDiag ? (androidDiag.notification_access_enabled ? 'ON' : 'OFF') : 'N/A (Web)'}
+                      </span>
+                    </div>
+                    <div className="flex justify-between py-1.5 border-b border-white/[0.06]">
+                      <span className="text-[#96939A]">APP NOTIFICATIONS</span>
+                      <span className={`font-semibold ${androidDiag?.post_notifications_enabled ? 'text-[#9BC49E]' : 'text-[#F28B9C]'}`}>
+                        {androidDiag ? (androidDiag.post_notifications_enabled ? 'ON' : 'OFF') : 'N/A (Web)'}
+                      </span>
+                    </div>
+                    <div className="flex justify-between py-1.5 border-b border-white/[0.06]">
+                      <span className="text-[#96939A]">LISTENER SERVICE</span>
+                      <span className={`font-semibold ${androidDiag?.listener_connected ? 'text-[#9BC49E]' : 'text-[#DFAC5C]'}`}>
+                        {androidDiag ? (androidDiag.listener_connected ? 'CONNECTED' : 'DISCONNECTED') : 'N/A (Web)'}
+                      </span>
+                    </div>
+                    <div className="flex justify-between py-1.5 border-b border-white/[0.06]">
+                      <span className="text-[#96939A]">GLOBAL AUTO-REPLY</span>
+                      <span className={`font-semibold ${autoReply ? 'text-[#9BC49E]' : 'text-[#DFAC5C]'}`}>
+                        {autoReply ? 'ON' : 'OFF'}
+                      </span>
+                    </div>
+                    <div className="flex justify-between py-1.5 border-b border-white/[0.06]">
+                      <span className="text-[#96939A]">LAST WHATSAPP EVENT</span>
+                      <span className="font-semibold text-[#F4F0EB]">
+                        {androidDiag?.last_notification_time
+                          ? `${new Date(androidDiag.last_notification_time).toLocaleTimeString()} (${androidDiag.last_sender_masked || '-'})`
+                          : 'None yet'}
+                      </span>
+                    </div>
+                    <div className="flex justify-between py-1.5 border-b border-white/[0.06]">
+                      <span className="text-[#96939A]">LAST BACKEND / HTTP</span>
+                      <span className="font-semibold text-[#F4F0EB]">
+                        {androidDiag?.last_backend_status ? `${androidDiag.last_backend_status} (${androidDiag.last_http_code || '-'})` : '-'}
+                      </span>
+                    </div>
+                    <div className="flex justify-between py-1.5 border-b border-white/[0.06]">
+                      <span className="text-[#96939A]">LAST AI STATUS</span>
+                      <span className="font-semibold text-[#F4F0EB]">{androidDiag?.last_ai_status || '-'}</span>
+                    </div>
+                    <div className="flex justify-between py-1.5 border-b border-white/[0.06]">
+                      <span className="text-[#96939A]">LAST REPLY ACTION</span>
+                      <span className="font-semibold text-[#F4F0EB]">{androidDiag?.last_reply_action_status || '-'}</span>
+                    </div>
+                    <div className="flex justify-between py-1.5">
+                      <span className="text-[#96939A]">PENDING RETRY QUEUE</span>
+                      <span className="font-semibold text-[#F4F0EB]">{androidDiag?.pending_retry_count ?? 0}</span>
+                    </div>
+                  </div>
+
+                  <div className="pt-2 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => (window as any).AndroidApp?.openNotificationAccessSettings?.()}
+                      className="flex-1 py-2 px-3 bg-[#1B1B20] hover:bg-[#24242A] border border-white/[0.1] text-[#F4F0EB] rounded-xl font-mono text-[10px] font-semibold uppercase transition"
+                    >
+                      Notification Access
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => (window as any).AndroidApp?.openAppNotificationSettings?.()}
+                      className="flex-1 py-2 px-3 bg-[#101013] border border-white/[0.1] text-[#F4F0EB] hover:bg-[#1B1B20] rounded-xl font-mono text-[10px] font-semibold uppercase transition"
+                    >
+                      App Notification Settings
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => (window as any).AndroidApp?.openBatteryOptimizationSettings?.()}
+                      className="w-full py-2 px-3 bg-[#101013] border border-white/[0.1] text-[#96939A] hover:text-[#F4F0EB] hover:bg-[#1B1B20] rounded-xl font-mono text-[10px] font-semibold uppercase transition"
+                    >
+                      Battery Saver: Set to &ldquo;No restrictions&rdquo;
+                    </button>
+                  </div>
+
+                  <div className="pt-1">
+                    <button
+                      type="button"
+                      onClick={runSafePipelineTest}
+                      disabled={testingPipeline}
+                      className="w-full py-2.5 px-3 bg-[#C51F3A] hover:bg-[#D62845] text-[#F4F0EB] rounded-xl font-sans text-xs font-semibold transition disabled:opacity-50"
+                    >
+                      {testingPipeline ? 'Testing Cloud Pipeline...' : 'Run Safe Pipeline Test (No WhatsApp Send)'}
+                    </button>
+                    {safeTestResult && (
+                      <p className="mt-2.5 p-3 rounded-xl bg-[#101013] border border-white/[0.08] font-mono text-[11px] text-[#F4F0EB]">
+                        {safeTestResult}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="bg-[#151518] border border-white/[0.08] rounded-2xl p-5 space-y-2.5">
+                  <h3 className="font-serif font-semibold text-sm text-[#F4F0EB]">Redmi / HyperOS Background Checklist</h3>
+                  <ul className="font-sans text-xs text-[#96939A] space-y-1.5 list-disc pl-4 leading-relaxed">
+                    <li><strong className="text-[#F4F0EB]">Notification Access:</strong> Settings &rarr; Apps &rarr; Special app access &rarr; Notification access &rarr; Enable <em>ChatPilot AI Notification Service</em>.</li>
+                    <li><strong className="text-[#F4F0EB]">App Notifications:</strong> App Info &rarr; Notifications &rarr; Allow notifications.</li>
+                    <li><strong className="text-[#F4F0EB]">Autostart &amp; Battery Saver:</strong> App Info &rarr; enable <em>Autostart</em> and set Battery Saver to <em>No restrictions</em>.</li>
+                    <li><strong className="text-[#F4F0EB]">WhatsApp Previews:</strong> Keep WhatsApp notifications unmuted and message previews visible.</li>
+                  </ul>
                 </div>
               </div>
-
-              <div className="bg-white border border-[#c6c6cb]/60 rounded-2xl p-5 shadow-2xs space-y-2">
-                <h3 className="font-serif font-bold text-sm text-[#1b1c1a]">Redmi / HyperOS Background Checklist</h3>
-                <ul className="font-sans text-xs text-[#46464b] space-y-1 list-disc pl-4">
-                  <li><strong>Notification Access:</strong> Settings → Apps → Special app access → Notification access → Enable <em>ChatPilot AI Notification Service</em>.</li>
-                  <li><strong>App Notifications:</strong> App Info → Notifications → Allow notifications (for Android 13+ permission).</li>
-                  <li><strong>Autostart & Battery Saver:</strong> App Info → enable <em>Autostart</em> and set Battery Saver to <em>No restrictions</em> so HyperOS does not suspend the listener.</li>
-                  <li><strong>WhatsApp Previews:</strong> Keep WhatsApp notifications unmuted and message previews visible.</li>
-                </ul>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Right Column: Single Active Device Registry & Safety Stop */}
-        <div className="lg:col-span-6 space-y-5">
-          {/* Active Device Session Dossier */}
-          <div className="bg-white border border-[#c6c6cb]/60 rounded-2xl p-5 shadow-2xs space-y-3">
-            <div className="flex items-center justify-between pb-3 border-b border-[#c6c6cb]/40">
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[#ac3400]" />
-                <h3 className="font-serif font-bold text-base text-[#1b1c1a]">Single Active Device Session</h3>
-              </div>
-              <span className="font-mono text-[9px] font-bold px-2 py-0.5 rounded-full bg-[#ffdbd0] text-[#ac3400]">
-                ONE-DEVICE LOCK
-              </span>
-            </div>
-
-            <p className="font-serif text-xs text-[#46464b] leading-relaxed">
-              In accordance with subscription security directives, one user account may maintain only one active device session. Logging in from another device immediately prompts to sign out the existing session.
-            </p>
-
-            <div className="p-3.5 bg-[#f5f3f0] rounded-xl border border-[#c6c6cb]/60 font-mono text-xs space-y-2">
-              <div className="flex justify-between">
-                <span className="text-[#76777c]">CURRENT ACTIVE DEVICE:</span>
-                <span className="font-bold text-[#1b1c1a]">{activeDevice?.device_name || device.name}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#76777c]">PLATFORM:</span>
-                <span className="font-bold uppercase text-[#1b1c1a]">{activeDevice?.device_type || device.type}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#76777c]">STATUS:</span>
-                <span className="font-bold text-[#ac3400]">EXCLUSIVE ACTIVE SESSION</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#76777c]">LAST PING:</span>
-                <span className="font-bold text-[#1b1c1a]">{new Date().toLocaleTimeString()}</span>
-              </div>
-            </div>
+            )}
           </div>
 
-          {/* Emergency Safety Stop */}
-          <div className="bg-white border border-[#c6c6cb]/60 rounded-2xl p-5 shadow-2xs space-y-3">
-            <h3 className="font-serif font-bold text-base text-[#1b1c1a] flex items-center gap-2">
-              <AlertTriangle className="w-4 h-4 text-[#ba1a1a]" />
-              Failsafe Emergency Stop
-            </h3>
-            <p className="font-serif text-xs text-[#46464b]">
-              Instantly halts all automated processing across both Windows and Android devices without altering your configured contact preferences.
-            </p>
-            <button
-              onClick={handleEmergencyStop}
-              className="w-full py-2.5 px-4 bg-[#ba1a1a] hover:bg-[#93000a] text-white font-mono text-xs uppercase font-bold tracking-wider rounded-xl flex items-center justify-center gap-2 active:scale-98 transition shadow-xs"
-            >
-              <AlertTriangle className="w-4 h-4" />
-              <span>Emergency Halt Automation</span>
-            </button>
+          {/* Right Column: Single Active Device Registry & Safety Stop */}
+          <div className="lg:col-span-6 space-y-5">
+            {/* Active Device Session Dossier */}
+            <div className="bg-[#151518] border border-white/[0.08] rounded-2xl p-5 space-y-4">
+              <div className="flex items-center justify-between pb-3 border-b border-white/[0.06] gap-2">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-[#6E9A74]" />
+                  <h3 className="font-serif font-semibold text-base text-[#F4F0EB]">Single Active Device Session</h3>
+                </div>
+                <span className="font-mono text-[9px] font-semibold px-2.5 py-0.5 rounded-md bg-[#1D261D] border border-[#334434] text-[#9BC49E] shrink-0">
+                  ONE-DEVICE LOCK
+                </span>
+              </div>
+
+              <p className="font-sans text-xs text-[#96939A] leading-relaxed">
+                One user account maintains a single exclusive active session. Logging in from another device prompts to transfer and sign out the prior session.
+              </p>
+
+              <div className="p-4 bg-[#101013] rounded-xl border border-white/[0.06] font-mono text-xs space-y-2.5">
+                <div className="flex justify-between gap-2">
+                  <span className="text-[#96939A]">CURRENT ACTIVE DEVICE</span>
+                  <span className="font-semibold text-[#F4F0EB] text-right">{activeDevice?.device_name || device.name}</span>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <span className="text-[#96939A]">PLATFORM</span>
+                  <span className="font-semibold uppercase text-[#F4F0EB]">{activeDevice?.device_type || device.type}</span>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <span className="text-[#96939A]">STATUS</span>
+                  <span className="font-semibold text-[#9BC49E]">EXCLUSIVE ACTIVE SESSION</span>
+                </div>
+                <div className="flex justify-between gap-2">
+                  <span className="text-[#96939A]">LAST PING</span>
+                  <span className="font-semibold text-[#F4F0EB]">{new Date().toLocaleTimeString()}</span>
+                </div>
+              </div>
+            </div>
+
+            {/* Emergency Safety Stop */}
+            <div className="bg-[#151518] border border-[#C51F3A]/30 rounded-2xl p-5 space-y-3.5">
+              <h3 className="font-serif font-semibold text-base text-[#F4F0EB] flex items-center gap-2">
+                <AlertTriangle className="w-4 h-4 text-[#C51F3A]" />
+                <span>Failsafe Emergency Stop</span>
+              </h3>
+              <p className="font-sans text-xs text-[#96939A] leading-relaxed">
+                Immediately halts all automated processing across desktop and mobile without altering saved contact preferences.
+              </p>
+              <button
+                type="button"
+                onClick={handleEmergencyStop}
+                className="w-full py-2.5 px-4 bg-[#C51F3A] hover:bg-[#D62845] text-[#F4F0EB] font-sans text-xs font-semibold rounded-xl flex items-center justify-center gap-2 transition shadow-[0_2px_14px_rgba(197,31,58,0.28)]"
+              >
+                <AlertTriangle className="w-4 h-4" />
+                <span>Emergency Halt Automation</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>

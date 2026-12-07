@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
-export type AccentColor = 'emerald' | 'teal' | 'indigo' | 'blue' | 'amber' | 'slate';
+export type AccentColor = 'crimson' | 'emerald' | 'teal' | 'indigo' | 'blue' | 'amber' | 'slate';
 
 interface AccentConfig {
   name: string;
@@ -13,53 +13,61 @@ interface AccentConfig {
 }
 
 export const ACCENTS: Record<AccentColor, AccentConfig> = {
+  crimson: {
+    name: 'Crimson',
+    primary: '#C51F3A',
+    hover: '#D62845',
+    subtleLight: 'rgba(197, 31, 58, 0.14)',
+    subtleDark: 'rgba(197, 31, 58, 0.16)',
+    ring: 'rgba(197, 31, 58, 0.5)',
+  },
   emerald: {
-    name: 'Emerald Green',
-    primary: '#16A34A',
-    hover: '#15803D',
-    subtleLight: '#F0FDF4',
-    subtleDark: 'rgba(22, 163, 74, 0.15)',
-    ring: '#86EFAC',
+    name: 'Sage',
+    primary: '#6E9A74',
+    hover: '#7FA985',
+    subtleLight: 'rgba(110, 154, 116, 0.14)',
+    subtleDark: 'rgba(110, 154, 116, 0.16)',
+    ring: '#6E9A74',
   },
   teal: {
     name: 'Teal',
     primary: '#0D9488',
     hover: '#0F766E',
-    subtleLight: '#F0FDFA',
-    subtleDark: 'rgba(13, 148, 136, 0.15)',
+    subtleLight: 'rgba(13, 148, 136, 0.14)',
+    subtleDark: 'rgba(13, 148, 136, 0.16)',
     ring: '#5EEAD4',
   },
   indigo: {
     name: 'Violet Indigo',
     primary: '#6366F1',
     hover: '#4F46E5',
-    subtleLight: '#EEF2FF',
-    subtleDark: 'rgba(99, 102, 241, 0.15)',
+    subtleLight: 'rgba(99, 102, 241, 0.14)',
+    subtleDark: 'rgba(99, 102, 241, 0.16)',
     ring: '#A5B4FC',
   },
   blue: {
     name: 'Sapphire Blue',
     primary: '#0284C7',
     hover: '#0369A1',
-    subtleLight: '#F0F9FF',
-    subtleDark: 'rgba(2, 132, 199, 0.15)',
+    subtleLight: 'rgba(2, 132, 199, 0.14)',
+    subtleDark: 'rgba(2, 132, 199, 0.16)',
     ring: '#7DD3FC',
   },
   amber: {
     name: 'Warm Amber',
-    primary: '#D97706',
-    hover: '#B45309',
-    subtleLight: '#FFFBEB',
-    subtleDark: 'rgba(217, 119, 6, 0.15)',
-    ring: '#FCD34D',
+    primary: '#D4983D',
+    hover: '#DFAC5C',
+    subtleLight: 'rgba(212, 152, 61, 0.14)',
+    subtleDark: 'rgba(212, 152, 61, 0.16)',
+    ring: '#DFAC5C',
   },
   slate: {
     name: 'Monochrome Slate',
-    primary: '#334155',
-    hover: '#1E293B',
-    subtleLight: '#F8FAFC',
-    subtleDark: 'rgba(51, 65, 85, 0.25)',
-    ring: '#94A3B8',
+    primary: '#96939A',
+    hover: '#F4F0EB',
+    subtleLight: 'rgba(150, 147, 154, 0.14)',
+    subtleDark: 'rgba(150, 147, 154, 0.2)',
+    ring: '#96939A',
   },
 };
 
@@ -76,23 +84,18 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [mode, setModeState] = useState<ThemeMode>(() => {
-    return (localStorage.getItem('chatpilot_theme_mode') as ThemeMode) || 'light';
+    return (localStorage.getItem('chatpilot_theme_mode') as ThemeMode) || 'dark';
   });
 
   const [accent, setAccentState] = useState<AccentColor>(() => {
-    return (localStorage.getItem('chatpilot_accent_color') as AccentColor) || 'emerald';
+    return (localStorage.getItem('chatpilot_accent_color') as AccentColor) || 'crimson';
   });
 
-  const [isDark, setIsDark] = useState<boolean>(false);
+  const [isDark, setIsDark] = useState<boolean>(true);
 
   useEffect(() => {
     const updateDark = () => {
-      let dark = false;
-      if (mode === 'dark') {
-        dark = true;
-      } else if (mode === 'system') {
-        dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      }
+      const dark = mode !== 'light';
       setIsDark(dark);
 
       const root = document.documentElement;
@@ -102,7 +105,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         root.classList.remove('dark');
       }
 
-      const acc = ACCENTS[accent] || ACCENTS.emerald;
+      const acc = ACCENTS[accent] || ACCENTS.crimson;
       root.style.setProperty('--accent-primary', acc.primary);
       root.style.setProperty('--accent-hover', acc.hover);
       root.style.setProperty('--accent-subtle', dark ? acc.subtleDark : acc.subtleLight);
@@ -110,13 +113,6 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     };
 
     updateDark();
-
-    if (mode === 'system') {
-      const media = window.matchMedia('(prefers-color-scheme: dark)');
-      const listener = () => updateDark();
-      media.addEventListener('change', listener);
-      return () => media.removeEventListener('change', listener);
-    }
   }, [mode, accent]);
 
   const setMode = (newMode: ThemeMode) => {
@@ -137,7 +133,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         accent,
         setAccent,
         isDark,
-        accentConfig: ACCENTS[accent] || ACCENTS.emerald,
+        accentConfig: ACCENTS[accent] || ACCENTS.crimson,
       }}
     >
       {children}

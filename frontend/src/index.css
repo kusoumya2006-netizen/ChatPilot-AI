@@ -3,17 +3,36 @@
 @tailwind utilities;
 
 @layer base {
-  html, body {
+  html {
+    color-scheme: dark;
+  }
+
+  html,
+  body {
     width: 100%;
     margin: 0;
     padding: 0;
-    background-color: #fbf9f6;
-    color: #1b1c1a;
+    background-color: #0B0B0D;
+    color: #F4F0EB;
+    font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     overscroll-behavior: none;
     -webkit-tap-highlight-color: transparent;
-    user-select: none;
-    -webkit-user-select: none;
     touch-action: manipulation;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C51F3A]/55 focus-visible:ring-offset-1 focus-visible:ring-offset-[#0B0B0D];
+  }
+
+  ::selection {
+    background-color: rgba(197, 31, 58, 0.35);
+    color: #F4F0EB;
   }
 
   .pb-safe {
@@ -25,25 +44,27 @@
 }
 
 .font-serif {
-  font-family: 'Times New Roman', Times, 'Newsreader', Georgia, Cambria, serif;
+  font-family: 'Newsreader', Georgia, Cambria, 'Times New Roman', serif;
 }
 .font-sans {
-  font-family: 'Geist', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 .font-mono {
   font-family: 'JetBrains Mono', Consolas, Monaco, monospace;
 }
 
-/* Custom scrollbars */
+/* Subtle Obsidian scrollbars */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
-  display: none;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #c6c6cb;
+  background: #27272F;
   border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3A3A46;
 }

@@ -50,107 +50,134 @@ export const ActivityView: React.FC = () => {
   });
 
   return (
-    <div className="flex flex-col w-full min-h-screen bg-[#fbf9f6] text-[#1b1c1a] p-4 md:p-8 space-y-6">
-      {/* Header */}
-      <div className="pb-4 border-b border-[#c6c6cb]/60 flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 font-mono text-[10px] text-[#ac3400] uppercase font-bold tracking-widest mb-1">
-            <span className="w-2 h-2 rounded-full bg-[#ac3400] animate-pulse"></span>
-            <span>TELEMETRY // LIVE AUDIT STREAM</span>
+    <div className="min-h-full w-full bg-[#0B0B0D] text-[#F4F0EB] p-4 sm:p-6 lg:p-8">
+      <div className="max-w-[1360px] mx-auto space-y-6">
+        {/* Editorial Header */}
+        <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-white/[0.08]">
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#96939A]">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#6E9A74] animate-pulse" />
+              <span>Telemetry // Live Audit Stream</span>
+            </div>
+            <h1 className="font-serif text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-[#F4F0EB] leading-[1.12]">
+              Live Activity & Audit Log
+            </h1>
+            <p className="font-sans text-sm text-[#96939A] max-w-2xl leading-relaxed">
+              Chronological ledger of notifications, AI draft generation, and security quarantine events.
+            </p>
           </div>
-          <h1 className="font-serif text-2xl md:text-3xl font-bold tracking-tight text-[#1b1c1a]">
-            Live Activity & Audit Log
-          </h1>
-          <p className="font-serif text-xs md:text-sm text-[#46464b] mt-1">
-            Chronological ledger of notifications, AI draft generation, and security quarantine events.
-          </p>
-        </div>
 
-        {/* Filter Pills */}
-        <div className="inline-flex p-1 bg-[#efeeeb] border border-[#c6c6cb]/60 rounded-full font-mono text-xs font-bold self-start md:self-auto shadow-2xs">
-          {(['all', 'generation', 'incoming', 'approval'] as const).map((tab) => (
-            <button
-              key={tab}
-              onClick={() => setFilter(tab)}
-              className={`px-3 py-1 rounded-full uppercase transition-all duration-200 ${
-                filter === tab
-                  ? 'bg-[#1b1c1a] text-white shadow-2xs'
-                  : 'text-[#46464b] hover:text-[#1b1c1a]'
-              }`}
-            >
-              {tab}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* Main List Container */}
-      <div className="bg-white border border-[#c6c6cb]/60 rounded-2xl shadow-2xs overflow-hidden">
-        <div className="p-4 border-b border-[#c6c6cb]/40 bg-[#f5f3f0] flex items-center justify-between">
-          <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#46464b]">
-            EVENT STREAM ({filteredLogs.length})
-          </span>
-          <button
-            onClick={loadActivity}
-            className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#c6c6cb] font-mono text-[10px] font-bold uppercase hover:bg-[#efeeeb] active:scale-95 transition"
-          >
-            <RefreshCw className={`w-3 h-3 ${loading ? 'animate-spin' : ''}`} />
-            <span>Refresh</span>
-          </button>
-        </div>
-
-        <div className="divide-y divide-[#c6c6cb]/30">
-          {filteredLogs.map((log) => {
-            const isGenerated = (log.event_type || '').includes('generated');
-            const isApproved = (log.event_type || '').includes('approved');
-            const isIncoming = (log.event_type || '').includes('incoming');
-            return (
-              <div 
-                key={log.id} 
-                className="p-4 flex items-center gap-4 hover:bg-[#f5f3f0]/60 transition-colors"
+          {/* Filter Pills */}
+          <div className="inline-flex p-1 bg-[#101013] border border-white/[0.08] rounded-xl font-mono text-[11px] font-semibold self-start md:self-auto">
+            {(['all', 'generation', 'incoming', 'approval'] as const).map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setFilter(tab)}
+                className={`px-3 py-1.5 rounded-lg uppercase tracking-wider transition-colors ${
+                  filter === tab
+                    ? 'bg-[#C51F3A] text-[#F4F0EB] shadow-[0_1px_10px_rgba(197,31,58,0.28)]'
+                    : 'text-[#96939A] hover:text-[#F4F0EB] hover:bg-[#1B1B20]'
+                }`}
               >
-                <div className="shrink-0">
-                  {isGenerated ? (
-                    <div className="w-8 h-8 rounded-xl bg-[#ffdbd0] text-[#ac3400] flex items-center justify-center">
-                      <Bot className="w-4 h-4" />
-                    </div>
-                  ) : isApproved ? (
-                    <div className="w-8 h-8 rounded-xl bg-[#1b1c1a] text-white flex items-center justify-center">
-                      <Check className="w-4 h-4" />
-                    </div>
-                  ) : isIncoming ? (
-                    <div className="w-8 h-8 rounded-xl bg-[#efeeeb] border border-[#c6c6cb] text-[#1b1c1a] flex items-center justify-center">
-                      <ActivityIcon className="w-4 h-4 text-[#ac3400]" />
-                    </div>
-                  ) : (
-                    <div className="w-8 h-8 rounded-xl bg-[#efeeeb] text-[#76777c] flex items-center justify-center">
-                      <Clock className="w-4 h-4" />
-                    </div>
-                  )}
-                </div>
+                {tab}
+              </button>
+            ))}
+          </div>
+        </header>
 
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-serif font-bold text-sm text-[#1b1c1a] truncate">
-                      {log.action || log.event_type || 'System Event'}
-                    </span>
-                    <span className="font-mono text-[9px] font-bold px-1.5 py-0.2 rounded bg-[#efeeeb] text-[#46464b] border border-[#c6c6cb]/60">
-                      {log.event_type}
-                    </span>
-                  </div>
-                  <p className="font-serif text-xs text-[#46464b] truncate mt-0.5">
-                    {log.details || log.description || 'Logged operation'}
-                  </p>
-                </div>
+        {/* Main List Container */}
+        <div className="bg-[#151518] border border-white/[0.08] rounded-2xl overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-white/[0.08] bg-[#101013] flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <span className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#96939A]">
+                Event Stream
+              </span>
+              <span className="px-2 py-0.5 rounded-md bg-[#1B1B20] border border-white/[0.08] font-mono text-[10px] font-semibold text-[#F4F0EB]">
+                {filteredLogs.length}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={loadActivity}
+              disabled={loading}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#151518] hover:bg-[#1B1B20] border border-white/[0.1] font-mono text-[10px] font-semibold uppercase tracking-wider text-[#F4F0EB] transition disabled:opacity-50"
+            >
+              <RefreshCw className={`w-3 h-3 text-[#96939A] ${loading ? 'animate-spin' : ''}`} />
+              <span>Refresh</span>
+            </button>
+          </div>
 
-                <div className="text-right shrink-0">
-                  <span className="font-mono text-[10px] font-bold text-[#76777c]">
-                    {new Date(log.created_at || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                  </span>
-                </div>
+          {loading && filteredLogs.length === 0 ? (
+            <div className="p-12 text-center">
+              <RefreshCw className="w-5 h-5 text-[#96939A] animate-spin mx-auto mb-2.5" />
+              <p className="font-mono text-xs text-[#96939A]">Streaming audit telemetry...</p>
+            </div>
+          ) : filteredLogs.length === 0 ? (
+            <div className="p-12 text-center space-y-2">
+              <div className="w-10 h-10 rounded-xl bg-[#101013] border border-white/[0.08] flex items-center justify-center mx-auto">
+                <Clock className="w-4 h-4 text-[#96939A]" />
               </div>
-            );
-          })}
+              <p className="font-serif text-base font-medium text-[#F4F0EB]">No events match this filter</p>
+              <p className="font-sans text-xs text-[#96939A]">
+                Switch filter categories or refresh to load recent workspace activity.
+              </p>
+            </div>
+          ) : (
+            <div className="divide-y divide-white/[0.06]">
+              {filteredLogs.map((log) => {
+                const isGenerated = (log.event_type || '').includes('generated');
+                const isApproved = (log.event_type || '').includes('approved');
+                const isIncoming = (log.event_type || '').includes('incoming');
+                return (
+                  <div
+                    key={log.id}
+                    className="px-5 py-4 flex items-center gap-4 hover:bg-[#1B1B20]/70 transition-colors"
+                  >
+                    <div className="shrink-0">
+                      {isGenerated ? (
+                        <div className="w-9 h-9 rounded-xl bg-[#C51F3A]/15 border border-[#C51F3A]/35 text-[#F28B9C] flex items-center justify-center">
+                          <Bot className="w-4 h-4" />
+                        </div>
+                      ) : isApproved ? (
+                        <div className="w-9 h-9 rounded-xl bg-[#1D261D] border border-[#334434] text-[#9BC49E] flex items-center justify-center">
+                          <Check className="w-4 h-4" />
+                        </div>
+                      ) : isIncoming ? (
+                        <div className="w-9 h-9 rounded-xl bg-[#292115] border border-[#4A3921] text-[#DFAC5C] flex items-center justify-center">
+                          <ActivityIcon className="w-4 h-4" />
+                        </div>
+                      ) : (
+                        <div className="w-9 h-9 rounded-xl bg-[#101013] border border-white/[0.08] text-[#96939A] flex items-center justify-center">
+                          <Clock className="w-4 h-4" />
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex-1 min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-sans font-semibold text-sm text-[#F4F0EB] truncate">
+                          {log.action || log.event_type || 'System Event'}
+                        </span>
+                        <span className="font-mono text-[10px] font-medium px-2 py-0.5 rounded-md bg-[#101013] text-[#96939A] border border-white/[0.08]">
+                          {log.event_type}
+                        </span>
+                      </div>
+                      <p className="font-sans text-xs text-[#96939A] truncate mt-1">
+                        {log.details || log.description || 'Logged operation'}
+                      </p>
+                    </div>
+
+                    <div className="text-right shrink-0">
+                      <span className="font-mono text-[11px] text-[#6B6870]">
+                        {new Date(log.created_at || Date.now()).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       </div>
     </div>
