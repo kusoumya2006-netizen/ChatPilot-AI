@@ -1,110 +1,123 @@
-# ChatPilot AI
-
 <p align="center">
-  <strong>A personal AI workspace for conversations, context, and follow-through.</strong>
-  <br />
-  Turn conversations into clearer replies, useful context, and trackable commitments.
-  <br /><br />
-  <a href="https://chatpilot-ai-jade.vercel.app/"><strong>Open Live Demo →</strong></a>
+  <img src="assets/readme-hero.svg" alt="ChatPilot AI — Your conversations, with clarity" width="100%" />
 </p>
 
 <p align="center">
-  <img alt="React" src="https://img.shields.io/badge/React-19-20232A?logo=react" />
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white" />
-  <img alt="Vite" src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white" />
-  <img alt="Python" src="https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white" />
-  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi&logoColor=white" />
-  <img alt="Supabase" src="https://img.shields.io/badge/Supabase-Data%20%26%20Auth-3FCF8E?logo=supabase&logoColor=white" />
+  <a href="https://chatpilot-ai-jade.vercel.app/"><strong>✦ EXPLORE THE LIVE DEMO</strong></a>
+  &nbsp; · &nbsp;
+  <a href="#-what-it-does">Features</a>
+  &nbsp; · &nbsp;
+  <a href="#-get-started">Get started</a>
+  &nbsp; · &nbsp;
+  <a href="docs/ARCHITECTURE.md">Architecture</a>
+</p>
+
+<p align="center">
+  <img alt="React 19" src="https://img.shields.io/badge/React-19-171717?style=flat-square&logo=react&logoColor=61DAFB" />
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-171717?style=flat-square&logo=typescript&logoColor=3178C6" />
+  <img alt="Vite" src="https://img.shields.io/badge/Vite-171717?style=flat-square&logo=vite&logoColor=646CFF" />
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-171717?style=flat-square&logo=fastapi&logoColor=009688" />
+  <img alt="Supabase" src="https://img.shields.io/badge/Supabase-171717?style=flat-square&logo=supabase&logoColor=3FCF8E" />
 </p>
 
 ---
 
-## Overview
+## The idea
 
-ChatPilot AI is a personal WhatsApp-focused assistant designed to understand communication context and help people respond in a way that feels like them. It learns patterns from historical conversations, keeps context separated by contact or group, and supports a review-first reply workflow.
+**ChatPilot AI helps turn everyday conversations into something you can actually act on.**
 
-This repository is an independently maintained copy of the original project. The original creator and source project are credited below.
+It is a WhatsApp-focused personal AI assistant built around two things people often struggle to keep together: *how they communicate* and *what they have committed to do*.
 
-## Product capabilities
+It learns communication patterns from historical chats, supports context-aware reply drafting, and brings possible tasks and promises into a reviewable action workflow.
 
-| Area | What it does |
-| --- | --- |
-| **Writing style intelligence** | Uses patterns such as language, tone, slang, sentence length, and formality to support more personal replies. |
-| **Contact-aware memory** | Keeps facts and conversation context organized by contact and group. |
-| **Multi-provider AI** | Supports Groq, Google Gemini, and OpenRouter integrations. |
-| **Reply review workflow** | Lets users inspect, edit, approve, or reject generated drafts before sending. |
-| **Chat importer** | Imports WhatsApp .txt exports for analysis and context extraction. |
-| **Safety guardrails** | Applies protective handling to sensitive information such as credentials and financial details. |
-| **Conversation simulator** | Provides a local workflow for testing message arrival and draft review. |
-| **Conversation-to-Action Tracker** | Identifies potential tasks and commitments in conversations and presents them as reviewable actions. |
-| **Commitment Radar** | Organizes tracked commitments by due status, including due today, upcoming, and overdue. |
+> Not just another reply generator. A little more clarity between “I'll do it” and actually doing it.
 
-## Why the Conversation-to-Action layer?
+## ✦ What it does
 
-Conversations often contain work that is easy to forget: a promised follow-up, a request, or a deadline. The tracker is designed to surface those possible commitments without silently treating every message as a confirmed task.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>01 / Your voice, understood</h3>
+      Learn patterns in language, tone, slang, sentence length, and formality to help generated replies feel more personal.
+    </td>
+    <td width="50%" valign="top">
+      <h3>02 / Context that stays in context</h3>
+      Keep facts and conversation history organized separately for each contact and group.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>03 / Replies with you in control</h3>
+      Review generated drafts, edit them, approve them, or reject them. The workflow is designed around human review.
+    </td>
+    <td width="50%" valign="top">
+      <h3>04 / Conversations → Actions</h3>
+      Surface possible tasks, promises, and deadlines from conversations as suggestions you can inspect and track.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>05 / Commitment Radar</h3>
+      See tracked work by urgency: due today, upcoming, and overdue. Keep the next step visible.
+    </td>
+    <td width="50%" valign="top">
+      <h3>06 / AI that fits your workflow</h3>
+      Integrations for Groq, Google Gemini, and OpenRouter, plus a local conversation simulator for testing.
+    </td>
+  </tr>
+</table>
 
-The workflow is review-first: users can inspect the extracted context and decide what should be tracked.
-
-## Architecture at a glance
+## ↳ From chat to follow-through
 
 ```text
-┌──────────────────────────────────────┐
-│          React + TypeScript          │
-│          Vite · Tailwind CSS         │
-│                                      │
-│  Chat · Reply Inbox · Action Tracker │
-│  Commitment Radar · Settings        │
-└──────────────────┬───────────────────┘
-                   │ HTTP API
-┌──────────────────▼───────────────────┐
-│               FastAPI                │
-│                                      │
-│  API routes · Auth checks · Actions  │
-└──────────────────┬───────────────────┘
-                   │
-┌──────────────────▼───────────────────┐
-│        Supabase / PostgreSQL         │
-│       Authentication + Data          │
-└──────────────────────────────────────┘
-
-AI provider integrations: Groq · Google Gemini · OpenRouter
+  A conversation happens
+          │
+          ▼
+  A possible commitment is detected
+          │
+          ▼
+  You review the message and context
+          │
+          ▼
+  Confirm it as an action
+          │
+          ▼
+  Track it in Commitment Radar
 ```
 
-The frontend and backend are separate application layers. The action endpoints use verified user identity for access control and ownership checks. AI provider availability depends on the corresponding provider configuration.
+**The important bit:** an extracted task is a suggestion, not an automatic promise. You stay in control of what becomes a tracked commitment.
 
-## Technology
+## ⚙ Built with
 
-| Layer | Technologies |
-| --- | --- |
-| Frontend | React 19, TypeScript, Vite, Tailwind CSS, Lucide |
-| Backend | Python, FastAPI, Pydantic, HTTPX |
-| Authentication & data | Supabase SDK, Supabase PostgreSQL |
-| AI integrations | Groq, Google Gemini, OpenRouter |
-| Desktop integration | Tauri 2 |
+| Frontend | Backend & data | AI integrations |
+|:--|:--|:--|
+| React 19 | Python · FastAPI | Groq |
+| TypeScript · Vite | Supabase · PostgreSQL | Google Gemini |
+| Tailwind CSS · Lucide | Pydantic · HTTPX | OpenRouter |
+| Tauri 2 | Supabase Auth | |
 
-## Run locally
+## 🚀 Get started
 
-### Prerequisites
-
-- Node.js compatible with the Vite version in frontend/package.json
+### Requirements
+- Node.js (use a version compatible with the Vite toolchain)
 - Python 3.12 recommended
-- Access to the Supabase project and any AI providers you intend to use
+- Supabase project credentials and any AI-provider keys required by your setup
 
-### 1. Clone the repository
+### 1. Clone
 
 ```bash
 git clone https://github.com/kusoumya2006-netizen/ChatPilot-AI.git
 cd ChatPilot-AI
 ```
 
-### 2. Start the backend
+### 2. Backend
 
 ```bash
 cd backend
 python -m venv .venv
 ```
 
-Activate the virtual environment:
+Activate the environment:
 
 ```bash
 # macOS / Linux
@@ -114,16 +127,16 @@ source .venv/bin/activate
 .venv\Scripts\Activate.ps1
 ```
 
-Install dependencies and start the API:
+Then install and run:
 
 ```bash
 python -m pip install -r requirements.txt
 uvicorn main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
-### 3. Start the frontend
+### 3. Frontend
 
-In a second terminal:
+Open a second terminal:
 
 ```bash
 cd frontend
@@ -131,57 +144,50 @@ npm install
 npm run dev
 ```
 
-Open the local URL printed by Vite (typically http://localhost:5173).
+Open the local address printed by Vite (usually `http://localhost:5173`).
 
-### Configuration
+### 4. Configure your environment
 
-Configure Supabase and AI-provider credentials using the environment variables expected by the application. Keep secrets in local environment files or your deployment platform's secret manager.
+Add the Supabase and AI-provider credentials expected by the application to your local environment configuration.
 
-**Never commit API keys, access tokens, service-role keys, or private environment files.**
+**Keep secrets out of Git.** Never commit API keys, access tokens, Supabase service-role keys, private environment files, or personal chat exports.
 
-## Quality checks
+## 🧪 Quality checks
 
-Run frontend checks from frontend/:
+From `frontend/`:
 
 ```bash
-npm run build
 npm run lint
+npm run build
 ```
 
-Run backend tests from the repository root after installing the backend dependencies:
+From the repository root, with backend dependencies installed:
 
 ```bash
 python -m pytest
 ```
 
-The action-authentication test suite has previously reported 27 passing tests. Test results can change as the code evolves; run the checks locally before submitting changes.
+The action-authentication suite previously reported 27 passing tests. Run the checks against your current checkout before relying on that result.
 
-## Security principles
+## 🔐 Built with care
 
-- Authenticate requests before accessing protected action data.
-- Derive ownership from the verified user identity, not from a client-supplied owner ID.
-- Keep one user's action records isolated from another user's records.
-- Keep credentials and secrets out of source control.
-- Treat generated actions as suggestions for user review, not as automatically confirmed commitments.
+- Protected action endpoints verify the user's Supabase access token.
+- Action ownership is based on the authenticated identity, not a client-supplied user ID.
+- Users should only be able to access their own action records.
+- Sensitive credentials and private conversation data should never be committed.
+- Suggested actions remain subject to user review.
 
-## Current scope
+## Project notes
 
-This repository is an actively evolving project. The live frontend is available at the demo link above; backend-dependent features require the corresponding backend service and provider configuration to be available.
+This is an independently maintained repository based on the original project. The live demo showcases the deployed frontend; features that depend on backend services require the relevant services and provider configuration.
 
-## Contributing
+- [Architecture overview](docs/ARCHITECTURE.md)
+- [Contribution guide](CONTRIBUTING.md)
 
-Contributions should be focused and reviewable.
+## Credits
 
-1. Create a feature branch from the appropriate base.
-2. Keep changes scoped to one concern.
-3. Run the relevant build, lint, and test commands.
-4. Describe the user-visible change and verification performed in the pull request.
-5. Never include secrets, personal chat exports, or private user data in commits or screenshots.
+Originally created by **[Thoufikur Rahaman](https://github.com/THOUFIKUR)**.
 
-## Attribution
+Original repository: [THOUFIKUR/CHATPILOT-AI](https://github.com/THOUFIKUR/CHATPILOT-AI)
 
-- **Original creator:** [Thoufikur Rahaman](https://github.com/THOUFIKUR)
-- **Original project:** [THOUFIKUR/CHATPILOT-AI](https://github.com/THOUFIKUR/CHATPILOT-AI)
-- **Independent repository maintained by:** Soumya K
-
-The original project and its authorship remain credited to Thoufikur Rahaman. This repository documents independent maintenance and additional work; it does not claim authorship of the original project.
+This independent repository is maintained by **Soumya K**. Original authorship and contributions remain credited to the original creator.
